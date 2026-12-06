@@ -243,6 +243,13 @@ h2 small,h3 small{font:500 .6em var(--f-text);color:var(--ink2);margin-left:.3re
 dialog.film{width:min(96vw,900px);padding:1rem}dialog.film h2{margin:.2rem 3rem .6rem 0;font-size:1.6rem}dialog.film video{width:100%;border-radius:8px;background:#000;display:block}
 .st-l{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}.st-s{-webkit-text-emphasis:filled dot;text-emphasis:filled dot;-webkit-text-emphasis-position:under;text-emphasis-position:under left}.sep{color:var(--ink2);font-weight:400}
 .art-derdie{background:var(--ink2)}
+.dots{list-style:none;display:flex;flex-wrap:wrap;gap:.35rem;margin:0 0 .7rem;padding:0;font:600 1rem var(--f-display)}.dots li{padding:.15rem .6rem;border-radius:999px;border:1.5px solid var(--line);color:var(--ink2)}.dots li.cur{border-color:var(--ink);background:var(--gold);color:var(--black)}.dots li.did{border-color:var(--ok);color:var(--ok)}
+.card.noun .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin:.6rem 0}.card.noun .opts .btn{justify-content:center;font-size:1.15rem;min-height:52px}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}.btn.no{background:var(--no);border-color:var(--no);color:#fff}.btn.right{outline:3px solid var(--ok);outline-offset:2px}
+.row-in{display:flex;align-items:center;gap:.6rem;justify-content:center;margin:.6rem 0}.row-in .big-in{max-width:16rem}
+.forms{list-style:none;padding:0;margin:.4rem 0 .8rem}.forms li{display:grid;grid-template-columns:6.5rem auto 1fr auto;align-items:center;gap:.5rem;padding:.45rem 0;border-top:1px solid var(--soft);font-size:1.25rem}.forms .lab{font:600 1rem var(--f-display);color:var(--ink2)}
+.linkish{border:0;background:none;color:var(--der);text-decoration:underline;font:inherit;cursor:pointer;padding:0}
+.forms li{text-align:left}.forms li b{justify-self:start}
 </style>
 </head><body>
 <div id="app"></div>
@@ -289,7 +296,7 @@ ts-fsrs/dist/index.mjs:
 'use strict';
 let DATA = null;
 const FB = {"apiKey":"AIzaSyDV_DBWgICkiSgg_vLsa_QqpRRkSRx_GRo","authDomain":"deutsch-fb68a.firebaseapp.com","projectId":"deutsch-fb68a","storageBucket":"deutsch-fb68a.firebasestorage.app","messagingSenderId":"860383033303","appId":"1:860383033303:web:47ca4e8be8bd1b551b7d92"}
-, ENC = {"salt": "lPPmeko4l2yZGc9Vwjwdpg==", "iter": 310000, "v": "e8a46529b4"};   // ENC set = content and media are encrypted (published build)
+, ENC = {"salt": "lPPmeko4l2yZGc9Vwjwdpg==", "iter": 310000, "v": "ee0bdc49fc"};   // ENC set = content and media are encrypted (published build)
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const DAYMS = 86400000;
@@ -500,7 +507,13 @@ Player.a.addEventListener('timeupdate', () => {
   if (Player.onTime) Player.onTime(Player.a.currentTime, !Player.a.paused);
 });
 Player.a.addEventListener('pause', () => { if (Player.onTime) Player.onTime(Player.a.currentTime, false); });
-const tts = t => { try { const u = new SpeechSynthesisUtterance(t); u.lang = 'de-DE'; u.rate = 0.9; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e){} };
+/* German text-to-speech (the iPad's own voice). tts() says one thing; ttsSeq() says several in a row. */
+const deVoice = () => { try { const vs = speechSynthesis.getVoices().filter(v => /^de(-|_|$)/i.test(v.lang)); return vs.find(v => /anna|helena|petra|markus|yannick/i.test(v.name)) || vs.find(v => /de-DE/i.test(v.lang)) || vs[0] || null; } catch (e){ return null; } };
+const utter = t => { const u = new SpeechSynthesisUtterance(t); u.lang = 'de-DE'; u.rate = 0.85; const v = deVoice(); if (v) u.voice = v; return u; };
+const tts = t => { try { speechSynthesis.cancel(); speechSynthesis.speak(utter(t)); } catch (e){} };
+const ttsSeq = list => { try { speechSynthesis.cancel(); list.filter(Boolean).forEach(t => speechSynthesis.speak(utter(t))); } catch (e){} };
+const autoSpeak = () => Prog.data.set.speak !== false;
+addEventListener('pointerdown', function unlockSpeech(){ removeEventListener('pointerdown', unlockSpeech); try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e){} }, {once: true});
 
 /* ---------- recording (speaking practice) ---------- */
 const Rec = {
@@ -986,7 +999,7 @@ function vKapitel(m, k, tab = 'uebungen'){
     const known = V.filter(v => isKnown(v.id)).length;
     const row = v => `<li><span>${vocabWord(v)}${v.plural ? `<small>, ${esc(v.plural)}</small>` : ''}${v.er_form ? `<small>, ${esc(v.er_form)}</small>` : ''}</span><span class="en">${esc(v.en || '')}</span></li>`;
     T.innerHTML = `<p><b>${V.length}</b> words, ${known} learned, ${V.filter(v => isDue(v.id)).length} due</p>
-      <div class="seg wide">${[['karten', 'Flashcards'], ['artikel', 'der/die/das'], ['plural', 'Plurals'], ['schreiben', 'Write the word'], ['hoeren', 'Listen & type']].map(([mo, n]) => `<a class="btn" href="#w/${k}/${mo}">${n}</a>`).join('')}</div>
+      <div class="seg wide">${[['karten', 'Flashcards'], ['nomen', 'Nouns: article · plural · feminine'], ['artikel', 'der/die/das'], ['plural', 'Plurals'], ['schreiben', 'Write the word'], ['hoeren', 'Listen & type']].map(([mo, n]) => `<a class="btn${mo === 'nomen' ? ' pri' : ''}" href="#w/${k}/${mo}">${n}</a>`).join('')}</div>
       <p class="hint">Stress: an <span class="st-l">u</span>nderline marks a long stressed vowel, a d<span class="st-s">o</span>t a short one. Say that part a little louder.</p>
       ${topics.map(t => `<h4>${esc(t)}</h4><ul class="vl">${V.filter(v => v.topic === t).map(row).join('')}</ul>`).join('')}
       ${X.length ? `<h3>More words from the Kursbuch <small>extra</small></h3><p class="hint">The other words this chapter uses, including words from the instructions. They are not in your daily cards; practise them when you want more.</p>
@@ -1030,6 +1043,7 @@ function vEx(m, id){
 /* ---------- words ---------- */
 function vWords(m, k, mode = 'karten'){
   k = +k;
+  if (mode === 'nomen') return vNouns(m, k);
   const V = DATA.vocab.filter(v => v.kapitel === k && !v.extra);
   let q;
   if (mode === 'extra'){ q = shuffle(newExtras(k)).slice(0, 10); mode = 'karten'; }
@@ -1046,7 +1060,8 @@ function vWords(m, k, mode = 'karten'){
     const head = `<p class="back"><a href="#k/${k}/woerter">← Words</a><span>${i + 1} / ${q.length}</span></p>`;
     if (mode === 'karten'){
       m.innerHTML = head + `<section class="card flip" tabindex="0"><div class="front"><p class="big">${vocabWord(v)}</p>${v.plural ? `<p class="sub">Plural: ${esc(pluralOf(v) || v.plural)}</p>` : ''}<button class="ib say" data-say="${esc((v.article ? v.article + ' ' : '') + v.lemma)}" aria-label="Listen">🔊</button><p class="hint">Tap the card to see the meaning.</p></div>
-        <div class="back" hidden><p class="big en">${esc(v.en || '')}</p>${v.example ? `<p class="sub">${esc(v.example)}</p>` : ''}<div class="grades">${['Again', 'Hard', 'Good', 'Easy'].map((g, gi) => `<button class="btn g${gi}" data-g="${gi}">${g}</button>`).join('')}</div></div></section><p class="note">🔊 = the iPad's German voice (not the book's audio)</p>`;
+        <div class="back" hidden><p class="big en">${esc(v.en || '')}</p>${v.example ? `<p class="sub">${esc(v.example)}</p>` : ''}${v.fem || v.masc ? `<p class="sub">${v.fem ? 'Woman' : 'Man'}: ${v.fem ? 'die' : 'der'} ${esc((v.fem || v.masc).lemma)}</p>` : ''}<div class="grades">${['Again', 'Hard', 'Good', 'Easy'].map((g, gi) => `<button class="btn g${gi}" data-g="${gi}">${g}</button>`).join('')}</div></div></section><p class="note">🔊 = the iPad's German voice (not the book's audio). <button class="linkish" data-act="speak">Auto-speak: ${autoSpeak() ? 'on' : 'off'}</button></p>`;
+      if (autoSpeak()) ttsSeq([(v.article ? v.article + ' ' : '') + v.lemma.replace('|', ''), v.article && pluralOf(v) ? 'die ' + pluralOf(v) : null]);
     } else if (mode === 'artikel'){
       m.innerHTML = head + `<section class="card"><p class="big">${stressed(v.lemma, v.stress)}</p><div class="arts">${['der', 'die', 'das'].map(a => `<button class="btn art-${a}" data-a="${a}">${a}</button>`).join('')}</div><p class="sub en">${esc(v.en || '')}</p></section>`;
     } else if (mode === 'plural'){
@@ -1060,6 +1075,7 @@ function vWords(m, k, mode = 'karten'){
   };
   m.onclick = e => {
     const s = e.target.closest('.say'); if (s){ tts(s.dataset.say); return; }
+    if (e.target.closest('[data-act="speak"]')){ Prog.data.set.speak = !autoSpeak(); Prog.save(); e.target.textContent = 'Auto-speak: ' + (autoSpeak() ? 'on' : 'off'); return; }
     const card = e.target.closest('.flip');
     if (card && !e.target.closest('.grades')){ $('.front', card).hidden = true; $('.back', card).hidden = false; if (!REDUCED() && window.gsap) gsap.fromTo(card, {rotateY: -12}, {rotateY: 0, duration: 0.3}); return; }
     const g = e.target.closest('[data-g]'); if (g){ rate(q[i].id, +g.dataset.g); if (+g.dataset.g === 0) q.push(q[i]); i++; draw(); return; }
@@ -1078,6 +1094,73 @@ function vWords(m, k, mode = 'karten'){
     }
   };
   m.onkeydown = e => { if (e.key === 'Enter'){ const b = $('[data-act="chk"]', m); if (b) b.click(); } };
+  draw();
+}
+
+/* ---------- nouns: article, plural and feminine/masculine, every answer spoken ---------- */
+const femPlural = f => f.plural && f.plural !== '-nen' ? pluralOf({lemma: f.lemma, plural: f.plural}) : f.lemma + 'nen';
+function plOptions(v){
+  const w = v.lemma.replace('|', ''), right = pluralOf(v);
+  const uml = x => x.replace(/(au|a|o|u)(?=[^aouäöü]*$)/, m => ({au: 'äu', a: 'ä', o: 'ö', u: 'ü'}[m]));
+  const base = w.replace(/e$/, '');
+  const cand = [w, w + 'e', w + 'en', w + 'n', w + 'er', w + 's', uml(w) + 'e', uml(w) + 'er', base + 'en'].filter((x, i, a) => x !== right && a.indexOf(x) === i);
+  return shuffle([right, ...shuffle(cand).slice(0, 3)]);
+}
+function vNouns(m, k){
+  const all = DATA.vocab.filter(v => v.kapitel === k && !v.extra && ['der', 'die', 'das'].includes(v.article));
+  const people = shuffle(all.filter(v => v.fem || v.masc)), rest = shuffle(all.filter(v => !v.fem && !v.masc));
+  const q = shuffle([...people.slice(0, 5), ...rest.slice(0, Math.max(0, 12 - Math.min(5, people.length)))]);
+  let i = 0, step = 0, right = 0, total = 0, okAll = true;
+  const steps = v => ['art', ...(pluralOf(v) && v.number !== 'Sg' ? ['pl'] : []), ...(v.fem ? ['fem'] : v.masc ? ['masc'] : []), 'sum'];
+  const forms = v => { const out = [[v.article, v.lemma.replace('|', '')]]; const p = pluralOf(v); if (p && v.number !== 'Sg') out.push(['die', p]);
+    const o = v.fem || v.masc; if (o){ out.push([v.fem ? 'die' : 'der', o.lemma]); const op = v.fem ? femPlural(o) : pluralOf({lemma: o.lemma, plural: o.plural}); if (op) out.push(['die', op]); } return out; };
+  const label = {art: 'Article', pl: 'Plural', fem: 'Feminine', masc: 'Masculine', sum: 'All forms'};
+  const end = () => { m.innerHTML = `<section class="card fin"><h2>Fertig! <small>Done!</small></h2><p>${right} / ${total} correct.</p><a class="btn pri" href="#w/${k}/nomen">Another round</a> <a class="btn" href="#k/${k}/woerter">All words</a> <a class="btn" href="#today">Today's plan</a></section>`; Prog.xp(Math.round(right / 2)); Prog.save(); };
+  const draw = () => {
+    if (i >= q.length) return end();
+    const v = q[i], st = steps(v)[step], o = v.fem || v.masc;
+    const head = `<p class="back"><a href="#k/${k}/woerter">← Words</a><span>${i + 1} / ${q.length}</span></p><ol class="dots" aria-label="Steps">${steps(v).map((s, j) => `<li class="${j < step ? 'did' : j === step ? 'cur' : ''}">${label[s]}</li>`).join('')}</ol>`;
+    let body = '';
+    if (st === 'art') body = `<p class="sub">Which article?</p><p class="big">${stressed(v.lemma, v.stress)}</p><div class="arts">${['der', 'die', 'das'].map(a => `<button class="btn art-${a}" data-n="${a}">${a}</button>`).join('')}</div><p class="sub en">${esc(v.en || '')}</p>`;
+    if (st === 'pl') body = `<p class="sub">One ${esc(v.lemma.replace('|', ''))}, two …? What is the plural?</p><p class="big">${vocabWord(v)}</p><div class="opts">${plOptions(v).map(p => `<button class="btn" data-n="${esc(p)}">die ${esc(p)}</button>`).join('')}</div>`;
+    if (st === 'fem' || st === 'masc') body = `<p class="sub">${st === 'fem' ? 'And a woman? Write the feminine form.' : 'And a man? Write the masculine form.'}</p><p class="big">${vocabWord(v)}</p>
+      <div class="row-in"><span class="art art-${st === 'fem' ? 'die' : 'der'}">${st === 'fem' ? 'die' : 'der'}</span><input class="gap free big-in" data-want="${esc(o.lemma)}" placeholder="${st === 'fem' ? '… -in' : '…'}" autocapitalize="words" autocorrect="off" spellcheck="false"></div>
+      <button class="btn pri" data-act="chk">Check</button><p class="hint">${st === 'fem' ? 'Most jobs and people add -in: der Lehrer → die Lehrerin. Some also take an umlaut: der Arzt → die Ärztin.' : 'Take away -in: die Lehrerin → der Lehrer.'}</p><p class="fbw"></p>`;
+    if (st === 'sum') body = `<p class="sub">All forms. Listen and say them out loud.</p><ul class="forms">${forms(v).map(([a, w], j) => `<li><span class="lab">${['Singular', 'Plural', v.fem ? 'Woman' : 'Man', v.fem ? 'Women' : 'Men'][j]}</span><span class="art art-${a}">${a}</span> <b>${esc(w)}</b> <button class="ib say" data-say="${esc(a + ' ' + w)}" aria-label="Listen">🔊</button></li>`).join('')}</ul>
+      <p><button class="btn" data-act="all">🔊 Hear all again</button> <button class="btn pri" data-act="next">Next word</button></p><p class="sub en">${esc(v.en || '')}</p>`;
+    m.innerHTML = head + `<section class="card noun">${body}</section><p class="note">🔊 = the iPad's German voice. Every answer is spoken after you check it.</p>`;
+    if (st === 'sum') ttsSeq(forms(v).map(([a, w]) => a + ' ' + w));
+    const inp = $('input.big-in', m); if (inp) inp.focus();
+  };
+  const advance = (ms) => setTimeout(() => { step++; draw(); }, ms);
+  const miss = (v, given, want, tag) => { okAll = false; Prog.mistake({ex: 'vocab:' + v.id, given, want, tag}); };
+  m.onclick = e => {
+    const v = q[i]; if (!v) return; const st = steps(v)[step];
+    const s = e.target.closest('.say'); if (s){ tts(s.dataset.say); return; }
+    if (e.target.closest('[data-act="all"]')) return ttsSeq(forms(v).map(([a, w]) => a + ' ' + w));
+    if (e.target.closest('[data-act="next"]')){ rate(v.id, okAll ? 2 : 0); i++; step = 0; okAll = true; return draw(); }
+    const b = e.target.closest('[data-n]');
+    if (b && !b.disabled && (st === 'art' || st === 'pl')){
+      $$('[data-n]', m).forEach(x => x.disabled = true); total++;
+      const want = st === 'art' ? v.article : pluralOf(v), ok = b.dataset.n === want;
+      b.classList.add(ok ? 'ok' : 'no'); if (!ok) $$('[data-n]', m).forEach(x => { if (x.dataset.n === want) x.classList.add('right'); });
+      if (ok){ right++; const r = b.getBoundingClientRect(); spark(r.left + r.width / 2, r.top + r.height / 2, 'flag'); }
+      else miss(v, st === 'art' ? b.dataset.n + ' ' + v.lemma : 'die ' + b.dataset.n, st === 'art' ? v.article + ' ' + v.lemma : 'die ' + want, st === 'art' ? 'article' : 'ending');
+      tts(st === 'art' ? v.article + ' ' + v.lemma.replace('|', '') : 'die ' + want);
+      return advance(ok ? 1100 : 2200);
+    }
+    if (e.target.closest('[data-act="chk"]')){
+      const inp = $('input.big-in', m); if (inp.dataset.state) return;
+      const given = inp.value.trim().replace(/^(der|die|das)\s+/i, ''), r = judge(given, inp.dataset.want, ''); total++;
+      inp.classList.add(r.ok ? 'ok' : 'no'); inp.dataset.state = 1;
+      $('.fbw', m).innerHTML = r.ok ? '<b class="good">Correct!</b>' : `<b>${st === 'fem' ? 'die' : 'der'} ${esc(inp.dataset.want)}</b>${TAGS[r.tag] && r.tag !== 'other' ? ` <span class="tag">${TAGS[r.tag][0]}: ${TAGS[r.tag][1]}</span>` : ''}`;
+      if (r.ok) right++; else miss(v, given, inp.dataset.want, r.tag);
+      tts((st === 'fem' ? 'die ' : 'der ') + inp.dataset.want);
+      return advance(r.ok ? 1300 : 2600);
+    }
+  };
+  m.onkeydown = e => { if (e.key === 'Enter'){ const b = $('[data-act="chk"]', m) || $('[data-act="next"]', m); if (b) b.click(); } };
+  if (!q.length){ m.innerHTML = '<p>No nouns in this chapter yet.</p>'; return; }
   draw();
 }
 
