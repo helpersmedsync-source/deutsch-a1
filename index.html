@@ -241,6 +241,8 @@ h2 small,h3 small{font:500 .6em var(--f-text);color:var(--ink2);margin-left:.3re
 .ln > .w + .ich{flex:1 1 18rem}
 .it.cat{grid-template-columns:1fr}.it.cat .w{min-width:9rem}
 dialog.film{width:min(96vw,900px);padding:1rem}dialog.film h2{margin:.2rem 3rem .6rem 0;font-size:1.6rem}dialog.film video{width:100%;border-radius:8px;background:#000;display:block}
+.st-l{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}.st-s{-webkit-text-emphasis:filled dot;text-emphasis:filled dot;-webkit-text-emphasis-position:under;text-emphasis-position:under left}.sep{color:var(--ink2);font-weight:400}
+.art-derdie{background:var(--ink2)}
 </style>
 </head><body>
 <div id="app"></div>
@@ -287,7 +289,7 @@ ts-fsrs/dist/index.mjs:
 'use strict';
 let DATA = null;
 const FB = {"apiKey":"AIzaSyDV_DBWgICkiSgg_vLsa_QqpRRkSRx_GRo","authDomain":"deutsch-fb68a.firebaseapp.com","projectId":"deutsch-fb68a","storageBucket":"deutsch-fb68a.firebasestorage.app","messagingSenderId":"860383033303","appId":"1:860383033303:web:47ca4e8be8bd1b551b7d92"}
-, ENC = {"salt": "lPPmeko4l2yZGc9Vwjwdpg==", "iter": 310000, "v": "3aeccd59e3"};   // ENC set = content and media are encrypted (published build)
+, ENC = {"salt": "lPPmeko4l2yZGc9Vwjwdpg==", "iter": 310000, "v": "e8a46529b4"};   // ENC set = content and media are encrypted (published build)
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const DAYMS = 86400000;
@@ -413,7 +415,8 @@ function rate(id, g){
 const isDue = id => { const s = Prog.data.fc[id]; return s && s[0] <= dayNo(); };
 const isKnown = id => { const s = Prog.data.fc[id]; return s && s[3] >= 2 && s[1] >= 3; };
 const dueCards = () => Object.keys(Prog.data.fc).filter(id => VOC[id] && isDue(id));
-const newCards = k => DATA.vocab.filter(v => v.kapitel === k && !Prog.data.fc[v.id]);
+const newCards = k => DATA.vocab.filter(v => v.kapitel === k && !v.extra && !Prog.data.fc[v.id]);   // daily new cards: the book's core list only
+const newExtras = k => DATA.vocab.filter(v => v.kapitel === k && v.extra && !Prog.data.fc[v.id]);
 
 /* ---------- cloud sync (optional): Google or email sign-in + one Firestore document (deutschA1/{uid}), as in MedSync ---------- */
 const Sync = {
@@ -789,7 +792,10 @@ const isOpen = e => /^open_|listen_repeat|partner/.test(e.type);
 const doneEx = id => !!Prog.data.ex[id];
 const pctK = k => { const ex = exOf(k); return ex.length ? ex.filter(e => doneEx(e.id)).length / ex.length : 0; };
 const trackKey = t => t.book + ':' + t.id;
-const vocabWord = v => (v.article ? `<span class="art art-${v.article}">${v.article}</span> ` : '') + esc(v.lemma);
+/* stressed vowel: underline = long, dot below = short (as in the book's glossary) */
+const stressed = (w, st) => { if (!st || !st.length) return esc(w); const m = new Map(st); let out = '', n = 0;
+  for (const ch of w){ if (ch === '|'){ out += '<span class="sep">|</span>'; continue; } const k = m.get(n++); out += k ? `<span class="st-${k[0]}">${esc(ch)}</span>` : esc(ch); } return out; };
+const vocabWord = v => (v.article ? `<span class="art art-${v.article.replace('/', '')}">${v.article}</span> ` : '') + stressed(v.lemma, v.stress);
 const exOrder = k => { const kb = exOf(k).filter(e => e.book === 'KB'), ab = exOf(k).filter(e => e.book === 'AB'), out = []; let i = 0, j = 0; while (i < kb.length || j < ab.length){ out.push(...kb.slice(i, i + 2)); i += 2; out.push(...ab.slice(j, j + 3)); j += 3; } return out; };
 
 /* plural from the word-list notation: -n, -e, ¨e, ¨er, -s, -nen, - , or a full form */
@@ -975,11 +981,17 @@ function vKapitel(m, k, tab = 'uebungen'){
     T.innerHTML = exOf(k).length ? `<h3>Kursbuch <small>coursebook</small></h3><ul class="exl">${list('KB')}</ul><h3>Übungsbuch <small>workbook</small></h3><ul class="exl">${list('AB')}</ul>` : '<p class="hint">The exercises for this chapter are being prepared. Words and listening are ready.</p>';
   }
   if (tab === 'woerter'){
-    const V = DATA.vocab.filter(v => v.kapitel === k), topics = [...new Set(V.map(v => v.topic))];
+    const V = DATA.vocab.filter(v => v.kapitel === k && !v.extra), topics = [...new Set(V.map(v => v.topic))];
+    const X = DATA.vocab.filter(v => v.kapitel === k && v.extra), xtopics = [...new Set(X.map(v => v.topic))];
     const known = V.filter(v => isKnown(v.id)).length;
+    const row = v => `<li><span>${vocabWord(v)}${v.plural ? `<small>, ${esc(v.plural)}</small>` : ''}${v.er_form ? `<small>, ${esc(v.er_form)}</small>` : ''}</span><span class="en">${esc(v.en || '')}</span></li>`;
     T.innerHTML = `<p><b>${V.length}</b> words, ${known} learned, ${V.filter(v => isDue(v.id)).length} due</p>
       <div class="seg wide">${[['karten', 'Flashcards'], ['artikel', 'der/die/das'], ['plural', 'Plurals'], ['schreiben', 'Write the word'], ['hoeren', 'Listen & type']].map(([mo, n]) => `<a class="btn" href="#w/${k}/${mo}">${n}</a>`).join('')}</div>
-      ${topics.map(t => `<h4>${esc(t)}</h4><ul class="vl">${V.filter(v => v.topic === t).map(v => `<li><span>${vocabWord(v)}${v.plural ? `<small>, ${esc(v.plural)}</small>` : ''}${v.er_form ? `<small>, ${esc(v.er_form)}</small>` : ''}</span><span class="en">${esc(v.en || '')}</span></li>`).join('')}</ul>`).join('')}`;
+      <p class="hint">Stress: an <span class="st-l">u</span>nderline marks a long stressed vowel, a d<span class="st-s">o</span>t a short one. Say that part a little louder.</p>
+      ${topics.map(t => `<h4>${esc(t)}</h4><ul class="vl">${V.filter(v => v.topic === t).map(row).join('')}</ul>`).join('')}
+      ${X.length ? `<h3>More words from the Kursbuch <small>extra</small></h3><p class="hint">The other words this chapter uses, including words from the instructions. They are not in your daily cards; practise them when you want more.</p>
+        <p><a class="btn" href="#w/${k}/extra">Practise 10 extra words</a> <span class="note">${X.filter(v => Prog.data.fc[v.id]).length} of ${X.length} started</span></p>
+        ${xtopics.map(t => `<h4>${esc(t)}</h4><ul class="vl">${X.filter(v => v.topic === t).map(row).join('')}</ul>`).join('')}` : ''}`;
   }
   if (tab === 'hoeren'){
     const tr = DATA.tracks.filter(t => t.kapitel === k);
@@ -1018,9 +1030,10 @@ function vEx(m, id){
 /* ---------- words ---------- */
 function vWords(m, k, mode = 'karten'){
   k = +k;
-  const V = DATA.vocab.filter(v => v.kapitel === k);
+  const V = DATA.vocab.filter(v => v.kapitel === k && !v.extra);
   let q;
-  if (mode === 'karten') q = [...dueCards().map(id => VOC[id]), ...shuffle(newCards(k)).slice(0, 10)];
+  if (mode === 'extra'){ q = shuffle(newExtras(k)).slice(0, 10); mode = 'karten'; }
+  else if (mode === 'karten') q = [...dueCards().map(id => VOC[id]), ...shuffle(newCards(k)).slice(0, 10)];
   else if (mode === 'artikel') q = shuffle(V.filter(v => v.article)).slice(0, 15);
   else if (mode === 'plural') q = shuffle(V.filter(v => v.article && pluralOf(v))).slice(0, 12);
   else q = shuffle(V.filter(v => v.en && v.pos !== 'number')).slice(0, 12);
@@ -1035,7 +1048,7 @@ function vWords(m, k, mode = 'karten'){
       m.innerHTML = head + `<section class="card flip" tabindex="0"><div class="front"><p class="big">${vocabWord(v)}</p>${v.plural ? `<p class="sub">Plural: ${esc(pluralOf(v) || v.plural)}</p>` : ''}<button class="ib say" data-say="${esc((v.article ? v.article + ' ' : '') + v.lemma)}" aria-label="Listen">🔊</button><p class="hint">Tap the card to see the meaning.</p></div>
         <div class="back" hidden><p class="big en">${esc(v.en || '')}</p>${v.example ? `<p class="sub">${esc(v.example)}</p>` : ''}<div class="grades">${['Again', 'Hard', 'Good', 'Easy'].map((g, gi) => `<button class="btn g${gi}" data-g="${gi}">${g}</button>`).join('')}</div></div></section><p class="note">🔊 = the iPad's German voice (not the book's audio)</p>`;
     } else if (mode === 'artikel'){
-      m.innerHTML = head + `<section class="card"><p class="big">${esc(v.lemma)}</p><div class="arts">${['der', 'die', 'das'].map(a => `<button class="btn art-${a}" data-a="${a}">${a}</button>`).join('')}</div><p class="sub en">${esc(v.en || '')}</p></section>`;
+      m.innerHTML = head + `<section class="card"><p class="big">${stressed(v.lemma, v.stress)}</p><div class="arts">${['der', 'die', 'das'].map(a => `<button class="btn art-${a}" data-a="${a}">${a}</button>`).join('')}</div><p class="sub en">${esc(v.en || '')}</p></section>`;
     } else if (mode === 'plural'){
       m.innerHTML = head + `<section class="card"><p class="big">${vocabWord(v)}</p><p class="sub">die … ?</p><input class="gap free big-in" data-want="${esc(pluralOf(v))}" placeholder="Plural" autocapitalize="words" autocorrect="off" spellcheck="false"><button class="btn pri" data-act="chk">Check</button><p class="fbw"></p></section>`;
     } else {
@@ -1123,7 +1136,7 @@ function vProgress(m){
   const week = days.slice(-7).reduce((s, d) => s + ((D[d] || {}).m || 0), 0);
   m.innerHTML = `<h1>Progress</h1><dl class="tally grid">${[['day streak', streak()], ['minutes this week', Math.round(week)], ['words learned', Object.keys(Prog.data.fc).filter(isKnown).length], ['words due', dueCards().length], ['XP', Prog.data.xp]].map(([t, n]) => `<div><dt>${t}</dt><dd>${n}</dd></div>`).join('')}</dl>
     <h3>Last 14 days</h3><svg class="bars" viewBox="0 0 280 90" role="img" aria-label="Minutes per day">${days.map((d, i) => { const v = (D[d] || {}).m || 0, h = 70 * v / maxm; return `<rect${d === dayNo() ? ' class="today"' : ''} x="${i * 20 + 3}" y="${75 - h}" width="14" height="${Math.max(1, h)}" rx="2"><title>${Math.round(v)} min</title></rect>`; }).join('')}<line x1="0" x2="280" y1="75.5" y2="75.5"/></svg>
-    <h3>Chapters</h3>${AVAILABLE.map(k => { const V = DATA.vocab.filter(v => v.kapitel === k); return `<div class="kbar"><span>Chapter ${k}</span><div class="bar"><i style="width:${Math.round(pctK(k) * 100)}%"></i></div><small>${Math.round(pctK(k) * 100)}% of exercises, ${V.filter(v => isKnown(v.id)).length}/${V.length} words</small></div>`; }).join('')}
+    <h3>Chapters</h3>${AVAILABLE.map(k => { const V = DATA.vocab.filter(v => v.kapitel === k && !v.extra); return `<div class="kbar"><span>Chapter ${k}</span><div class="bar"><i style="width:${Math.round(pctK(k) * 100)}%"></i></div><small>${Math.round(pctK(k) * 100)}% of exercises, ${V.filter(v => isKnown(v.id)).length}/${V.length} words</small></div>`; }).join('')}
     <h3>Accuracy by exercise type</h3><ul class="vl">${Object.entries(byType).map(([t, [a, b]]) => `<li><span>${esc(t.replace(/_/g, ' '))}</span><span>${Math.round(100 * a / Math.max(1, b))}%</span></li>`).join('') || '<li>No data yet.</li>'}</ul>
     <h3>Most common mistakes</h3><ul class="vl">${Object.entries(tags).sort((a, b) => b[1] - a[1]).map(([t, n]) => `<li><span>${esc((TAGS[t] || [t])[0])}</span><span>${n}</span></li>`).join('') || '<li>No mistakes yet.</li>'}</ul>
     <p><button class="btn" data-act="backup">Download backup</button> <label class="btn gh">Load backup<input type="file" accept="application/json" hidden></label></p>`;
