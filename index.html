@@ -344,6 +344,9 @@ const Prog = {
     for (const d in R.days || {}){ const a = L.days[d] || {m: 0, xp: 0}, b = R.days[d]; if (b.m > a.m || b.xp > a.xp){ L.days[d] = {m: Math.max(a.m, b.m), xp: Math.max(a.xp, b.xp)}; ch = true; } }
     for (const k in R.tl || {}) if (!L.tl[k]){ L.tl[k] = R.tl[k]; ch = true; }
     if ((R.xp || 0) > L.xp){ L.xp = R.xp; ch = true; }
+    const A = L.today, B = R.today;                            // today's plan: newest day wins, ticks are pooled
+    if (B && (!A || B.d > A.d)){ L.today = B; ch = true; }
+    else if (B && A && B.d === A.d){ A.done = A.done || []; for (const k of B.done || []) if (!A.done.includes(k)){ A.done.push(k); ch = true; } if (!A.blocks && B.blocks){ Object.assign(A, {blocks: B.blocks, min: B.min, kap: B.kap}); ch = true; } }
     if ((R.t || 0) > (L.t || 0)){ L.kap = R.kap || L.kap; L.set = R.set || L.set; L.base = R.base || L.base; }
     if (ch){ try { localStorage.setItem(this.key, JSON.stringify(L)); } catch (e){} }
     return ch;
@@ -845,14 +848,14 @@ function planToday(){
   const tracks = DATA.tracks.filter(t => t.kapitel === k && DATA.audio[trackKey(t)] && !Prog.data.tl[trackKey(t)]);
   const errs = Prog.data.err.length;
   const blocks = [];
-  const add = (key, title, sub, href, kind) => blocks.push({key, title, sub, href, kind});
+  const add = (key, title, sub, href, kind, cont) => blocks.push({key, title, sub, href, kind, cont: !!cont});
   const order = ['words', 'ex', 'listen', 'speak', 'ex', 'grammar', 'listen', 'ex', 'errors', 'speak'];
   let ei = 0, ti = 0, si = 0;
   for (const kind of order){
     if (blocks.length >= n) break;
     if (kind === 'words' && (due || fresh)) add('words', 'Wörter', `${due} fällig${fresh ? `, ${Math.min(10, fresh)} neue` : ''}`, `#w/${k}/karten`, 'light');
     if (kind === 'ex' && !nextEx[ei] && tracks[ti]){ const t = tracks[ti++]; add('l:' + trackKey(t), `Hören ${t.book === 'KB' ? 'Kursbuch' : 'Übungsbuch'} ${t.id}`, 'Hören, Diktat, Nachsprechen', `#l/${t.book}/${t.id}`, 'heavy'); }
-    if (kind === 'ex' && nextEx[ei]){ const e = nextEx[ei++]; add('ex:' + e.id, `Übung ${e.book === 'KB' ? 'Kursbuch' : 'Übungsbuch'} ${e.aufgabe}`, e.instructions, `#ex/${e.id}`, 'heavy'); }
+    if (kind === 'ex' && nextEx[ei]){ const e = nextEx[ei++]; add('ex:' + e.id, `Übungen ab ${e.book === 'KB' ? 'Kursbuch' : 'Übungsbuch'} ${e.aufgabe}`, e.instructions, `#ex/${e.id}`, 'heavy', true); }
     if (kind === 'listen' && tracks[ti]){ const t = tracks[ti++]; add('l:' + trackKey(t), `Hören ${t.book === 'KB' ? 'Kursbuch' : 'Übungsbuch'} ${t.id}`, 'Hören, Diktat, Nachsprechen', `#l/${t.book}/${t.id}`, 'heavy'); }
     if (kind === 'speak' && speak[si]){ const e = speak[si++]; add('ex:' + e.id, 'Sprechen', e.instructions, `#ex/${e.id}`, 'light'); }
     if (kind === 'grammar' && KAP[k] && KAP[k].grammar) add('grammar', 'Grammatik', KAP[k].grammar.map(g => g.title).join(', '), `#k/${k}/grammatik`, 'light');
@@ -860,25 +863,38 @@ function planToday(){
   }
   return blocks;
 }
+const blockIsDone = b => { const t = Prog.data.today || {}; return (t.done || []).includes(b.key) || (b.key.startsWith('ex:') && doneEx(b.key.slice(3))) || (b.key.startsWith('l:') && !!Prog.data.tl[b.key.slice(2)]); };
+/* the day's plan is made once and kept, so finished blocks stay on the board with a tick */
+function todayPlan(){
+  const min = Prog.data.set.min || 60, n = Math.max(2, Math.round(min / 15)), d = dayNo();
+  let t = Prog.data.today;
+  if (!t || t.d !== d) t = Prog.data.today = {d, done: []};
+  if (!t.blocks || t.min !== min || t.kap !== Prog.data.kap){
+    const keep = (t.blocks || []).filter(blockIsDone);
+    const fresh = planToday().filter(b => !keep.some(x => x.key === b.key));
+    t.blocks = [...keep, ...fresh].slice(0, Math.max(n, keep.length)); t.min = min; t.kap = Prog.data.kap; Prog.save();
+  }
+  return t.blocks;
+}
 function vToday(m){
   const d = Prog.data.days[dayNo()] || {m: 0, xp: 0}, st = streak(), k = Prog.data.kap;
-  const plan = planToday(), min = Prog.data.set.min || 60;
-  const done = new Set(((Prog.data.today || {}).d === dayNo() ? Prog.data.today.done : []) || []);
-  const isDone = b => done.has(b.key) || (b.key.startsWith('ex:') && doneEx(b.key.slice(3))) || (b.key.startsWith('l:') && Prog.data.tl[b.key.slice(2)]);
+  const plan = todayPlan(), min = Prog.data.set.min || 60, isDone = blockIsDone;
   const now = plan.findIndex(b => !isDone(b));
+  const kDone = exOrder(k).length && exOrder(k).every(e => doneEx(e.id) || isOpen(e)), nextK = AVAILABLE.find(x => x > k);
   const row = (b, i) => { const dn = isDone(b), cls = dn ? 'done' : i === now ? 'now' : '';
-    return `<li class="${cls}"><a href="${b.href}" data-block="${esc(b.key)}"><span class="t">${i * 15}–${(i + 1) * 15}</span><span class="z"><b>${esc(b.title)}</b><small>${esc(b.sub)}</small></span><span class="s">${dn ? '✓ erledigt' : i === now ? 'jetzt' : 'später'}</span></a></li>`; };
+    return `<li class="${cls}"><a href="${b.href}" data-block="${esc(b.key)}"${b.cont ? ' data-cont="1"' : ''}><span class="t">${i * 15}–${(i + 1) * 15}</span><span class="z"><b>${esc(b.title)}</b><small>${esc(b.sub)}</small></span><span class="s">${dn ? '✓ erledigt' : i === now ? 'jetzt' : 'später'}</span></a></li>`; };
   m.innerHTML = `<section class="hero"><p class="date">${new Date().toLocaleDateString('de-DE', {weekday: 'long', day: 'numeric', month: 'long'})}</p>
     <h1>Hallo Yousef!</h1>
     <dl class="tally"><div><dt>Tage in Folge</dt><dd>${st}</dd></div><div><dt>Minuten heute</dt><dd>${Math.round(d.m)}<small> / ${min}</small></dd></div><div><dt>XP</dt><dd>${Prog.data.xp}</dd></div></dl></section>
     <section class="when"><h2>Wie viel Zeit hast du heute?</h2><div class="seg">${[30, 60, 90, 120].map(x => `<button class="opt${x === min ? ' sel' : ''}" data-min="${x}">${x === 120 ? '120+' : x} Min</button>`).join('')}</div></section>
     <section class="board" aria-label="Dein Fahrplan für heute"><header><h2>Dein Fahrplan</h2><span class="line"><span class="kb">${k}</span>${esc((KAP[k] || {}).title || (DATA.titles || {})[k] || '')}</span></header>
     ${plan.length ? `<div class="row" aria-hidden="true"><span>Min</span><span>Ziel</span><span>Status</span></div><ol>${plan.map(row).join('')}</ol>` : '<p class="empty">Alles erledigt für heute. Toll!</p>'}</section>
-    ${now >= 0 ? `<p class="go"><a class="btn pri" href="${plan[now].href}" data-block="${esc(plan[now].key)}">Starten: ${esc(plan[now].title)}</a></p>` : plan.length ? '<p class="go"><b>Alles erledigt für heute. Toll!</b></p>' : ''}
+    ${now >= 0 ? `<p class="go"><a class="btn pri" href="${plan[now].href}" data-block="${esc(plan[now].key)}"${plan[now].cont ? ' data-cont="1"' : ''}>Starten: ${esc(plan[now].title)}</a></p>` : plan.length ? '<p class="go"><b>Alles erledigt für heute. Toll!</b></p>' : ''}
+    ${kDone ? `<p class="gbox tipbox">Kapitel ${k} is finished. ${nextK ? `Open <a href="#k/${nextK}">Kapitel ${nextK}</a> and tap <b>Dieses Kapitel lernen</b> to move your plan there.` : 'The next Kapitel is not ready yet. Keep reviewing words and listening.'}</p>` : ''}
     <p class="hint">Each block takes about 15 minutes. Do them from top to bottom. You can stop after any block, or choose more time to add blocks.</p>`;
   m.onclick = e => {
     const b = e.target.closest('[data-min]'); if (b){ Prog.data.set.min = +b.dataset.min; Prog.save(); App.render(); }
-    const a = e.target.closest('[data-block]'); if (a) App.block = a.dataset.block;
+    const a = e.target.closest('[data-block]'); if (a){ App.block = a.dataset.block; App.blockT = Date.now(); App.cont = a.dataset.cont === '1'; }
   };
   if (!REDUCED() && window.gsap) gsap.from('.board li', {rotateX: -88, transformOrigin: '50% 0%', duration: 0.55, stagger: 0.08, ease: 'back.out(1.6)', clearProps: 'transform'});
 }
@@ -910,10 +926,10 @@ function vMap(m){
 /* ---------- a Kapitel ---------- */
 function vKapitel(m, k, tab = 'uebungen'){
   k = +k; const K = KAP[k] || {n: k, title: (DATA.titles || {})[k]};
-  Prog.data.kap = k; Prog.save();
   const tabs = [['uebungen', 'Übungen'], ['woerter', 'Wörter'], ['hoeren', 'Hören'], ['grammatik', 'Grammatik'], ['film', 'Film']];
-  m.innerHTML = `<section class="khead"><span class="kn">${k}</span><div><h1>${esc(K.title || '')}</h1>${K.objectives ? `<ul class="obj">${K.objectives.map((o, i) => `<li>${esc(o)}<small>${esc((K.objectives_en || [])[i] || '')}</small></li>`).join('')}</ul>` : ''}</div></section>
+  m.innerHTML = `<section class="khead"><span class="kn">${k}</span><div><h1>${esc(K.title || '')}</h1>${k === Prog.data.kap ? '<p class="hint">Your daily plan uses this Kapitel.</p>' : `<p><button class="btn" data-setkap="${k}">Dieses Kapitel lernen</button> <span class="hint">Moves your daily plan to Kapitel ${k}.</span></p>`}${K.objectives ? `<ul class="obj">${K.objectives.map((o, i) => `<li>${esc(o)}<small>${esc((K.objectives_en || [])[i] || '')}</small></li>`).join('')}</ul>` : ''}</div></section>
     <nav class="tabs">${tabs.map(([t, n]) => `<a href="#k/${k}/${t}" class="${tab === t ? 'on' : ''}">${n}</a>`).join('')}</nav><section id="tab"></section>`;
+  m.onclick = e => { const b = e.target.closest('[data-setkap]'); if (b){ Prog.data.kap = +b.dataset.setkap; Prog.save(); App.render(); } const g = e.target.closest('[data-blockdone]'); if (g){ blockDone(g.dataset.blockdone); App.block = null; } };
   const T = $('#tab');
   if (tab === 'uebungen'){
     const list = book => exOf(k).filter(e => e.book === book).map(e => { const r = Prog.data.ex[e.id]; const sc = r && r.best ? `${r.best[0]}/${r.best[1]}` : '';
@@ -936,6 +952,7 @@ function vKapitel(m, k, tab = 'uebungen'){
     T.innerHTML = (K.grammar || []).map(g => `<div class="gbox"><h4>${esc(g.title)}</h4>${g.table ? `<table class="tbl"><thead><tr>${g.table.columns.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${g.table.rows.map(r => `<tr>${r.map((c, i) => i ? `<td>${esc(c)}</td>` : `<th>${esc(c)}</th>`).join('')}</tr>`).join('')}</tbody></table>` : ''}
       ${(g.examples || []).map(x => `<p class="gx">${x.map(esc).join(' – ')}</p>`).join('')}<p class="en">${esc(g.en || '')}</p></div>`).join('') +
       (K.tips || []).map(t => `<div class="gbox tipbox"><h4>${esc(t.title)}</h4>${t.lines.map(l => `<p class="gx">${esc(l)}</p>`).join('')}${t.en ? `<p class="en">${esc(t.en)}</p>` : ''}</div>`).join('') || '<p class="hint">Grammar for this Kapitel is not read from the pages yet.</p>';
+    if (App.block === 'grammar') T.innerHTML += '<p class="go"><a class="btn pri" href="#today" data-blockdone="grammar">Fertig: zurück zum Fahrplan</a></p>';
   }
   if (tab === 'film'){
     T.innerHTML = `<p class="hint">Die Netzwerk-WG: the scenes for this Kapitel. The video files still need copying from the Drive.</p><ul class="exl">${(K.film || []).map(f => `<li class="na"><a href="#k/${k}/film"><span class="au">${f.scene}</span><span class="ins">${esc(f.title)}</span></a></li>`).join('')}</ul>`;
@@ -946,10 +963,17 @@ function vKapitel(m, k, tab = 'uebungen'){
 function vEx(m, id){
   const ex = EX[id]; if (!ex){ m.innerHTML = '<p>Übung nicht gefunden.</p>'; return; }
   const seq = exOrder(ex.kapitel), i = seq.findIndex(e => e.id === id), nx = seq[i + 1];
-  m.innerHTML = `<p class="back"><a href="#k/${ex.kapitel}">← Kapitel ${ex.kapitel}</a><span>${i + 1} / ${seq.length}</span></p><div id="exhost"></div>`;
+  m.innerHTML = `<p class="back"><a href="#k/${ex.kapitel}">← Kapitel ${ex.kapitel}</a><span>${App.block && App.cont ? `Fahrplan-Block: noch ${Math.max(1, 15 - Math.round((Date.now() - App.blockT) / 60e3))} Min` : `${i + 1} / ${seq.length}`}</span></p><div id="exhost"></div>`;
   exercisePlayer(ex, $('#exhost'), () => {
-    if (App.block === 'ex:' + id){ blockDone(App.block); App.block = null; App.go('#today'); }
-    else App.go(nx ? '#ex/' + nx.id : '#k/' + ex.kapitel);
+    const blk = App.block;
+    if (blk && blk.startsWith('ex:') && App.cont){             // an exercise block: keep going until its 15 minutes are used
+      const keys = new Set(((Prog.data.today || {}).blocks || []).map(b => b.key));
+      const more = seq.slice(i + 1).find(e => !doneEx(e.id) && !isOpen(e) && !keys.has('ex:' + e.id));
+      if (more && Date.now() - App.blockT < 12 * 60e3){ App.go('#ex/' + more.id); return; }
+      blockDone(blk); App.block = null; App.go('#today'); return;
+    }
+    if (blk === 'ex:' + id){ blockDone(blk); App.block = null; App.go('#today'); return; }
+    App.go(nx ? '#ex/' + nx.id : '#k/' + ex.kapitel);
   });
 }
 
@@ -1076,7 +1100,9 @@ function vMistakes(m){
   const link = e => e.ex.startsWith('vocab:') ? `#w/${(VOC[e.ex.slice(6)] || {}).kapitel || 1}/schreiben` : e.ex.startsWith('listen:') ? `#l/${e.ex.split(':')[1]}/${e.ex.split(':')[2]}` : `#ex/${e.ex}`;
   m.innerHTML = `<h1>Fehler</h1><p class="hint">Every wrong answer lands here, grouped by the kind of mistake. Open one to practise it again.</p>` +
     (Object.entries(by).sort((a, b) => b[1].length - a[1].length).map(([t, list]) => `<div class="gbox"><h4>${esc((TAGS[t] || [t])[0])} <small>${list.length}</small></h4><p class="en">${esc((TAGS[t] || ['', ''])[1])}</p>
-      <ul class="errs">${list.slice(0, 12).map(e => `<li><a href="${link(e)}"><s>${esc(e.given || '—')}</s> → <b>${esc(e.want)}</b></a></li>`).join('')}</ul></div>`).join('') || '<p>Noch keine Fehler. Super!</p>');
+      <ul class="errs">${list.slice(0, 12).map(e => `<li><a href="${link(e)}"><s>${esc(e.given || '—')}</s> → <b>${esc(e.want)}</b></a></li>`).join('')}</ul></div>`).join('') || '<p>Noch keine Fehler. Super!</p>') +
+    (App.block === 'errors' ? '<p class="go"><a class="btn pri" href="#today" data-blockdone="errors">Fertig: zurück zum Fahrplan</a></p>' : '');
+  m.onclick = e => { const g = e.target.closest('[data-blockdone]'); if (g){ blockDone(g.dataset.blockdone); App.block = null; } };
 }
 
 /* ---------- start: unlock the content (published build), then boot ---------- */
