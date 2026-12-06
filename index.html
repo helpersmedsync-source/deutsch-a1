@@ -4,6 +4,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Netzwerk A1">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#000000">
 <meta name="robots" content="noindex,nofollow">
 <title>Netzwerk A1 · Yousef</title>
@@ -93,10 +98,11 @@ p.back{display:flex;justify-content:space-between;align-items:center;font-size:.
 /* the departure board */
 .board{background:var(--black);color:#fff;border-radius:var(--r);padding:1rem 1.2rem .4rem;margin:1.2rem 0 1rem}
 .board header{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:.3rem 1rem;border-bottom:3px solid var(--gold);padding-bottom:.55rem}
-.board h2{color:var(--gold);font-size:2.1rem;margin:0}
+.board h2{color:var(--gold);font-size:2.1rem;margin:0;display:flex;align-items:center;gap:.6rem}.board h2 small{display:block;font:500 1rem var(--f-text);color:#c2c2c2;margin-top:.15rem}
+.pl{width:2.6rem;height:2.6rem;flex:none;fill:var(--gold)}
 .board .line{display:flex;align-items:center;gap:.55rem;font:600 1.3rem var(--f-display)}
 .board .row,.board li a{display:grid;grid-template-columns:5.6rem minmax(0,1fr) 6.4rem;gap:1rem;align-items:center}
-.board .row{color:#a3a3a3;font:600 1rem var(--f-display);padding:.55rem 0 .15rem}.board .row span:last-child{text-align:right}
+.board .row{color:#d9d9d9;font:600 1.05rem/1.1 var(--f-display);padding:.6rem 0 .3rem}.board .row small{display:block;color:#a3a3a3;font:500 .8rem var(--f-text)}.board .row span:last-child{text-align:right}
 .board ol{list-style:none;margin:0;padding:0;perspective:900px}
 .board li a{padding:.7rem 0;border-top:1px solid #303030;color:#fff;text-decoration:none;min-height:68px}
 .board li a:focus-visible{outline-color:var(--gold)}
@@ -107,11 +113,19 @@ p.back{display:flex;justify-content:space-between;align-items:center;font-size:.
 .board li.now .s{justify-self:end;background:var(--gold);color:var(--black);border-radius:5px;padding:.1rem .55rem}
 .board li.done a{color:#8a8a8a}.board li.done .t{color:#8a8a8a}.board li.done .s{color:#6fcf8e}
 .board .empty{padding:1rem 0;color:#c2c2c2}
+.goals{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--gold);border-radius:var(--r);padding:1rem 1.2rem;margin:1.2rem 0}
+.goals h2{font-size:1.8rem;margin:0}.goals .hint{margin:.1rem 0 .6rem}
+.goals ol{list-style:none;margin:0;padding:0}
+.goals li{display:grid;grid-template-columns:6.2rem 1fr;gap:.8rem;padding:.55rem 0;border-top:1px solid var(--soft)}
+.goals li .t{font:600 1.1rem var(--f-display);color:var(--ink2);font-variant-numeric:tabular-nums}
+.goals li.done span:last-child{color:var(--ink2);text-decoration:line-through;text-decoration-color:var(--ok)}.goals li.done .t::after{content:" ✓";color:var(--ok)}
+.goals .aim{margin:.7rem 0 0;padding-top:.7rem;border-top:2px solid var(--ink);font-size:.95rem}
 .go{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem;margin:0 0 .4rem}.go .btn{font-size:1.1rem;padding:.7rem 1.4rem}
 /* map */
 .mapwrap{background:var(--card);border:2px solid var(--ink);border-radius:var(--r);padding:.6rem}
 .map{width:100%;height:auto;display:block}
 .rail{fill:none;stroke:var(--line);stroke-width:12;stroke-linecap:round;stroke-linejoin:round}
+.rail-dash{fill:none;stroke:var(--ink);stroke-width:4;stroke-dasharray:2 9;stroke-linecap:round}.mpl{fill:var(--ink)}
 .rail-on{fill:none;stroke:var(--red);stroke-width:12;stroke-linecap:round;stroke-linejoin:round}
 .st circle{fill:var(--card);stroke:var(--ink);stroke-width:3.5}
 .st .ring{fill:none;stroke:var(--red);stroke-width:6;transform-box:fill-box;transform-origin:center;transform:rotate(-90deg)}
@@ -128,7 +142,7 @@ p.back{display:flex;justify-content:space-between;align-items:center;font-size:.
 .tabs a.on{border-color:var(--red)}
 .exl{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}.exl li+li a{border-top:1px solid var(--soft)}
 .exl a{display:grid;grid-template-columns:3.2rem 1fr auto;gap:.6rem;align-items:center;padding:.7rem 1rem;text-decoration:none;min-height:56px}.exl a:active{background:var(--goldsoft)}
-.exl .au{font:700 1.35rem var(--f-display)}.exl .ins{font-size:.95rem;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.exl .au{font:700 1.35rem var(--f-display)}.exl .ins{font-size:.95rem;display:grid;gap:.1rem;min-width:0}.exl .ins .de{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.exl .ins small{font-size:.85rem;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .exl .ty{font-size:.8rem;color:var(--ink2)}
 .exl li.done a{box-shadow:inset 5px 0 var(--ok)}.exl li.done .ty::before{content:"✓ ";color:var(--ok);font-weight:700}.exl li.na a{opacity:.6}
 .vl{list-style:none;margin:0;padding:0}.vl li{display:flex;justify-content:space-between;gap:1rem;padding:.45rem 0;border-bottom:1px solid var(--line)}
@@ -143,7 +157,7 @@ p.back{display:flex;justify-content:space-between;align-items:center;font-size:.
 .ex{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
 .exh{padding:1rem 1.1rem .4rem;border-bottom:1px solid var(--line)}
 .crumb{font-size:.85rem;color:var(--ink2);font-weight:700}
-.exh h2{margin:.3rem 0 .2rem}
+.exh h2{margin:.3rem 0 .15rem;font-size:1.75rem}.ins-en{margin:0 0 .5rem;color:var(--ink2);font-size:1.02rem}
 .exb{padding:1rem 1.1rem}
 .exf{padding:.8rem 1.1rem 1.1rem;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-start}
 .fb{flex:1 1 300px}.fb .good,.good{color:var(--ok)}
@@ -214,7 +228,7 @@ dialog.pg{border:0;border-radius:var(--r);padding:0;max-width:min(96vw,900px);ma
 dialog.pg img{display:block;width:100%;height:auto}dialog.pg::backdrop{background:rgba(0,0,0,.6)}
 dialog.pg .close{position:sticky;top:.5rem;float:right;margin:.5rem;background:var(--card)}
 #spark{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:50}
-@media (max-width:640px){ h1,.hero h1{font-size:2.5rem} .obj{columns:1} .brand .bt,.top .btn .lb{display:none} .top{gap:.3rem;padding-left:.7rem;padding-right:.7rem} .top nav a{padding:.4rem .45rem;font-size:1.1rem} .top .btn{padding:.35rem .6rem;min-width:44px;justify-content:center} .board .row,.board li a{grid-template-columns:3.6rem minmax(0,1fr) auto} .board .t{font-size:1.15rem} .tally dd{font-size:2.2rem} .tally div{padding:0 .9rem} .cards2{grid-template-columns:1fr} .it.pm{grid-template-columns:1fr} }
+@media (max-width:640px){ .goals li{grid-template-columns:1fr;gap:.1rem} .pl{width:2rem;height:2rem}  h1,.hero h1{font-size:2.5rem} .obj{columns:1} .brand .bt,.top .btn .lb{display:none} .top{gap:.3rem;padding-left:.7rem;padding-right:.7rem} .top nav a{padding:.4rem .45rem;font-size:1.1rem} .top .btn{padding:.35rem .6rem;min-width:44px;justify-content:center} .board .row,.board li a{grid-template-columns:3.6rem minmax(0,1fr) auto} .board .t{font-size:1.15rem} .tally dd{font-size:2.2rem} .tally div{padding:0 .9rem} .cards2{grid-template-columns:1fr} .it.pm{grid-template-columns:1fr} }
 @media (prefers-reduced-motion:reduce){ *{scroll-behavior:auto!important;transition:none!important;animation:none!important} }
 .unlock{max-width:460px;padding-top:10vh}
 .unlock form{display:flex;gap:.5rem;margin-top:1rem}.unlock input{flex:1;font:400 1.1rem var(--f-text);padding:.6rem .8rem;border:2px solid var(--ink);border-radius:8px;min-height:44px;background:var(--card)}
@@ -223,6 +237,7 @@ dialog.acct::backdrop{background:rgba(0,0,0,.4)}dialog.acct h2{font:700 1.9rem v
 dialog.acct form{display:grid;gap:.5rem;margin:.8rem 0}dialog.acct input{font:400 1.05rem var(--f-text);padding:.6rem .8rem;border:1.5px solid var(--ink);border-radius:12px;min-height:44px;background:var(--card)}
 dialog.acct .or{text-align:center;opacity:.6;margin:.3rem 0}dialog.acct [data-x=google]{width:100%}dialog.acct .row{display:flex;gap:.5rem;justify-content:flex-end;margin-top:.8rem}
 dialog.acct .small{font-size:.9rem;margin:.6rem 0 0}
+h2 small,h3 small{font:500 .6em var(--f-text);color:var(--ink2);margin-left:.3rem}
 </style>
 </head><body>
 <div id="app"></div>
@@ -269,7 +284,7 @@ ts-fsrs/dist/index.mjs:
 'use strict';
 let DATA = null;
 const FB = {"apiKey":"AIzaSyDV_DBWgICkiSgg_vLsa_QqpRRkSRx_GRo","authDomain":"deutsch-fb68a.firebaseapp.com","projectId":"deutsch-fb68a","storageBucket":"deutsch-fb68a.firebasestorage.app","messagingSenderId":"860383033303","appId":"1:860383033303:web:47ca4e8be8bd1b551b7d92"}
-, ENC = {"salt": "lPPmeko4l2yZGc9Vwjwdpg==", "iter": 310000, "v": "91c637d2eb"};   // ENC set = content and media are encrypted (published build)
+, ENC = {"salt": "lPPmeko4l2yZGc9Vwjwdpg==", "iter": 310000, "v": "bbf188c510"};   // ENC set = content and media are encrypted (published build)
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const DAYMS = 86400000;
@@ -527,6 +542,8 @@ function judge(given, want, fmt){
   if (g.split(' ').sort().join(' ').toLowerCase() === w.split(' ').sort().join(' ').toLowerCase()) return {ok: false, tag: 'order'};
   return {ok: false, tag: 'other'};
 }
+const PLANE_D = 'M32 3 C35.2 3 36.4 7.5 36.4 11.5 L36.4 23.5 L59 36.5 L59 42 L36.4 34.8 L36.4 48 L44 54 L44 58.5 L32 55.6 L20 58.5 L20 54 L27.6 48 L27.6 34.8 L5 42 L5 36.5 L27.6 23.5 L27.6 11.5 C27.6 7.5 28.8 3 32 3 Z';
+const planeSVG = (cls, deg = 45) => `<svg class="${cls}" viewBox="0 0 64 64" aria-hidden="true"><path d="${PLANE_D}" transform="rotate(${deg} 32 32)"/></svg>`;
 const TAGS = {
   capital: ['Capital letters', 'German nouns always start with a capital letter (der Name, die Stadt). Sie (formal you) is always capitalised too.'],
   umlaut: ['Umlaut', 'ä, ö, ü change the word: on an iPad hold a/o/u on the keyboard to get ä/ö/ü; ß can be written ss.'],
@@ -565,12 +582,12 @@ const fmtOf = ex => /digit/.test(ex.answer_format || '') ? 'digits' : /numbers/.
 /* {{a|b}} -> text input; [[x|*y|z]] -> tap choice */
 function gaps(text){
   return esc(text)
-    .replace(/\{\{(.+?)\}\}/g, (_, w) => { const want = w.replace(/&#39;/g, "'").replace(/&amp;/g, '&'); const n = Math.max(4, want.split('|')[0].length + 1); return `<input class="gap" data-want="${esc(want)}" size="${n}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Lücke">`; })
+    .replace(/\{\{(.+?)\}\}/g, (_, w) => { const want = w.replace(/&#39;/g, "'").replace(/&amp;/g, '&'); const n = Math.max(4, want.split('|')[0].length + 1); return `<input class="gap" data-want="${esc(want)}" size="${n}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="gap">`; })
     .replace(/\[\[(.+?)\]\]/g, (_, opts) => `<span class="ich" role="radiogroup">${opts.split('|').map(o => `<button type="button" class="opt" data-ok="${o.startsWith('*') ? 1 : 0}">${o.replace(/^\*/, '')}</button>`).join('')}</span>`);
 }
 const lineHTML = l => `<div class="ln">${l.speaker ? `<span class="spk" aria-hidden="true">${SPK[l.speaker] || '·'}</span>` : '<span class="spk"></span>'}<span>${gaps(l.text)}</span></div>`;
 const bankHTML = b => b && b.length ? `<div class="bank" aria-label="Wörter">${b.map(w => `<button type="button" class="chip" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>` : '';
-const exampleHTML = e => !e ? '' : typeof e === 'string' ? `<p class="exmp"><b>Beispiel:</b> ${esc(e)}</p>` : `<p class="exmp"><b>Beispiel:</b> ${esc(e.n)} → ${esc(e.answer)}</p>`;
+const exampleHTML = e => !e ? '' : typeof e === 'string' ? `<p class="exmp"><b>Example:</b> ${esc(e)}</p>` : `<p class="exmp"><b>Example:</b> ${esc(e.n)} → ${esc(e.answer)}</p>`;
 
 /* mark one text input against its wanted answer */
 function markGap(inp, fmt, out){
@@ -603,7 +620,7 @@ function wireCommon(root){
 const R = {};
 R.gap_fill = ex => {
   const fmt = fmtOf(ex);
-  const html = bankHTML(ex.bank) + exampleHTML(ex.example) + (ex.levels ? `<details class="lvl"><summary>Hilfe (Version A)</summary><p>${esc(ex.levels.A)}</p></details>` : '') +
+  const html = bankHTML(ex.bank) + exampleHTML(ex.example) + (ex.levels ? `<details class="lvl"><summary>Help (version A)</summary><p>${esc(ex.levels.A)}</p></details>` : '') +
     ex.items.map(it => `<div class="it"><span class="n">${esc(it.n)}</span><div>${it.lines.map(lineHTML).join('')}</div></div>`).join('');
   return {html, check(root){ const o = {score: 0, total: 0, wrong: []}; $$('input.gap', root).forEach(i => markGap(i, fmt, o)); return o; }};
 };
@@ -663,7 +680,7 @@ R.table = ex => {
 };
 R.sentence_builder = ex => ({
   html: (ex.note ? `<p class="hint">${esc(ex.note)}</p>` : '') + ex.items.map(it => `<div class="it sb${it.example ? ' exm' : ''}"><span class="n">${it.n}</span><div><div class="bank">${it.tiles.map(t => `<button type="button" class="chip" data-w="${esc(t)}">${esc(t)}</button>`).join('')}</div>
-    ${it.example ? `<p class="exmp">${esc(it.answer)}${it.category ? ' (' + esc(it.category) + ')' : ''}</p>` : `<input class="gap free" data-want="${esc(it.answer)}" placeholder="Satz schreiben …" autocapitalize="sentences" autocorrect="off" spellcheck="false">
+    ${it.example ? `<p class="exmp">${esc(it.answer)}${it.category ? ' (' + esc(it.category) + ')' : ''}</p>` : `<input class="gap free" data-want="${esc(it.answer)}" placeholder="Write a sentence …" autocapitalize="sentences" autocorrect="off" spellcheck="false">
     ${ex.categories ? `<span class="ich">${ex.categories.map(c => `<button type="button" class="opt" data-ok="${c === it.category ? 1 : 0}">${esc(c)}</button>`).join('')}</span>` : ''}`}</div></div>`).join(''),
   check(root){ const o = {score: 0, total: 0, wrong: []}; $$('input.gap', root).forEach(i => markGap(i, '', o)); markChoices(root, o); return o; }
 });
@@ -675,11 +692,11 @@ R.listen_repeat = ex => ({
   html: `<p class="hint">Play the audio, read along out loud, then rate yourself.</p><div class="lr">${ex.items.map(i => `<span>${esc(i)}</span>`).join('')}</div>` + (ex.tip ? `<p class="tip">${esc(ex.tip)}</p>` : '') + recBox(),
   selfrated: true
 });
-function recBox(){ return `<div class="recbox"><button type="button" class="btn rec" data-act="rec">● Aufnehmen</button><audio class="mine" controls hidden></audio>${ASR ? '<button type="button" class="btn gh" data-act="asr">Erkennung testen</button><span class="asr-out"></span>' : ''}</div>`; }
+function recBox(){ return `<div class="recbox"><button type="button" class="btn rec" data-act="rec">● Record</button><audio class="mine" controls hidden></audio>${ASR ? '<button type="button" class="btn gh" data-act="asr">Test my pronunciation</button><span class="asr-out"></span>' : ''}</div>`; }
 R.open_speaking = ex => ({
   html: (ex.example ? exampleHTML(ex.example) : '') + (ex.prompts ? `<ul class="prm">${ex.prompts.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : '') +
     (ex.phrases ? `<div class="phr">${ex.phrases.map(p => `<span>${esc(p)}</span>`).join('')}</div>` : '') +
-    (ex.model ? `<details class="model"><summary>Modell zeigen</summary>${ex.model.map(m => `<p>${esc(m)}</p>`).join('')}</details>` : '') +
+    (ex.model ? `<details class="model"><summary>Show model answer</summary>${ex.model.map(m => `<p>${esc(m)}</p>`).join('')}</details>` : '') +
     (ex.solo ? `<p class="hint">${esc(ex.solo)}</p>` : '') + (ex.tip ? `<p class="tip">${esc(ex.tip)}</p>` : '') + recBox(),
   selfrated: true
 });
@@ -687,7 +704,7 @@ R.open_writing = ex => {
   const n = ex.prompts ? ex.prompts.length : ex.model && ex.check ? 5 : 1;
   return {html: (ex.example ? exampleHTML(ex.example) : '') + (ex.word_boxes ? `<div class="wb">${ex.word_boxes.map(b => `<div class="bank">${b.map(w => `<button type="button" class="chip" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>`).join('')}</div>` : '') +
     Array.from({length: n}, (_, i) => `<div class="it"><span class="n">${ex.prompts ? esc(ex.prompts[i]) : i + 1}</span><input class="gap free" data-want="" placeholder="…" autocapitalize="sentences" spellcheck="false"></div>`).join('') +
-    (ex.model ? `<details class="model"><summary>Modell zeigen</summary>${ex.model.map(m => `<p>${esc(m)}</p>`).join('')}</details>` : ''),
+    (ex.model ? `<details class="model"><summary>Show model answer</summary>${ex.model.map(m => `<p>${esc(m)}</p>`).join('')}</details>` : ''),
     check(root){
       const o = {score: 0, total: 0, wrong: []}, ins = $$('input.free', root).filter(i => i.value.trim());
       if (ex.check && ex.model){
@@ -712,14 +729,14 @@ function exercisePlayer(ex, host, onDone){
   const segs = (ex.tracks || []).map(id => ({id, seg: Player.resolve(ex.book, id, ex.substitute)})).filter(s => s.seg);
   const book = ex.book === 'KB' ? 'Kursbuch' : 'Übungsbuch';
   host.innerHTML = `<article class="ex" data-lenis-prevent>
-    <header class="exh"><div class="crumb">${book}, Kapitel ${ex.kapitel}, Aufgabe ${esc(ex.aufgabe)}${ex.printed_page ? `, Seite ${ex.printed_page}` : ''}</div>
-    <h2>${esc(ex.instructions)}</h2>
-    <div class="tools">${segs.length ? `<button type="button" class="btn play" data-act="play">▶ Hören${segs.length > 1 ? ` (${segs.length})` : ''}</button><button type="button" class="btn gh" data-act="rate">${Player.rate === 1 ? '1×' : '0.75×'}</button>` : ''}
+    <header class="exh"><div class="crumb">${book}, chapter ${ex.kapitel}, exercise ${esc(ex.aufgabe)}${ex.printed_page ? `, page ${ex.printed_page}` : ''}</div>
+    <h2>${esc(ex.instructions)}</h2>${ex.instructions_en ? `<p class="ins-en">${esc(ex.instructions_en)}</p>` : ''}
+    <div class="tools">${segs.length ? `<button type="button" class="btn play" data-act="play">▶ Listen${segs.length > 1 ? ` (${segs.length})` : ''}</button><button type="button" class="btn gh" data-act="rate">${Player.rate === 1 ? '1×' : '0.75×'}</button>` : ''}
     ${ex.tracks && !segs.length ? '<span class="warn">Audio for this exercise is missing from the Drive</span>' : ''}${ex.substitute && segs.length ? '<span class="note">Audio from the Kursbuch (same content)</span>' : ''}
-    ${ex.film ? `<span class="note">Film: Szene ${ex.film.join(', ')}</span>` : ''}
-    ${ex.page ? `<button type="button" class="btn gh" data-act="page">Seite ansehen</button>` : ''}</div></header>
+    ${ex.film ? `<span class="note">Film: scene ${ex.film.join(', ')}</span>` : ''}
+    ${ex.page ? `<button type="button" class="btn gh" data-act="page">Show book page</button>` : ''}</div></header>
     <div class="exb">${r.html}</div>
-    <footer class="exf"><button type="button" class="btn pri" data-act="check">${r.selfrated ? 'Fertig' : 'Prüfen'}</button><div class="fb" role="status" aria-live="polite"></div></footer></article>`;
+    <footer class="exf"><button type="button" class="btn pri" data-act="check">${r.selfrated ? 'Done' : 'Check'}</button><div class="fb" role="status" aria-live="polite"></div></footer></article>`;
   const root = $('.exb', host);
   wireCommon(root); if (r.wire) r.wire(root);
   Player.prefetch(segs.map(s => s.seg));
@@ -731,11 +748,11 @@ function exercisePlayer(ex, host, onDone){
     if (act === 'page') App.showPage(ex.book, ex.page);
     if (act === 'rec'){
       if (b.classList.contains('on')){ Rec.stop(); return; }
-      try { b.classList.add('on'); b.textContent = '■ Stopp'; const url = await Rec.start(); const au = $('.mine', host); au.src = url; au.hidden = false; }
+      try { b.classList.add('on'); b.textContent = '■ Stop'; const url = await Rec.start(); const au = $('.mine', host); au.src = url; au.hidden = false; }
       catch (err){ $('.fb', host).textContent = 'The microphone is not available here.'; }
-      b.classList.remove('on'); b.textContent = '● Nochmal aufnehmen';
+      b.classList.remove('on'); b.textContent = '● Record again';
     }
-    if (act === 'asr'){ const out = $('.asr-out', host); out.textContent = 'Sprechen Sie …'; listenOnce().then(t => { out.textContent = '„' + t + '“'; }, () => { out.textContent = 'Recognition is not available.'; }); }
+    if (act === 'asr'){ const out = $('.asr-out', host); out.textContent = 'Speak now …'; listenOnce().then(t => { out.textContent = '„' + t + '“'; }, () => { out.textContent = 'Recognition is not available.'; }); }
     if (act === 'check'){
       if (b.dataset.state === 'next'){ onDone && onDone(); return; }
       let res;
@@ -746,14 +763,14 @@ function exercisePlayer(ex, host, onDone){
       res.wrong.forEach(w => Prog.mistake({ex: ex.id, given: w.given, want: w.want, tag: w.tag}));
       Prog.save();
       const fb = $('.fb', host);
-      if (!res.wrong.length){ fb.innerHTML = `<b class="good">${r.selfrated ? 'Gespeichert.' : 'Alles richtig!'}</b>`; const bx = b.getBoundingClientRect(); spark(bx.left + bx.width / 2, bx.top + bx.height / 2, 'flag'); }
+      if (!res.wrong.length){ fb.innerHTML = `<b class="good">${r.selfrated ? 'Saved.' : 'All correct!'}</b>`; const bx = b.getBoundingClientRect(); spark(bx.left + bx.width / 2, bx.top + bx.height / 2, 'flag'); }
       else {
         const tags = [...new Set(res.wrong.map(w => w.tag).filter(t => t !== 'other' && t !== 'empty'))];
-        fb.innerHTML = `<b>${res.score} / ${res.total} richtig.</b> ${tags.map(t => `<span class="tag">${TAGS[t][0]}: ${TAGS[t][1]}</span>`).join('')}`;
+        fb.innerHTML = `<b>${res.score} / ${res.total} correct.</b> ${tags.map(t => `<span class="tag">${TAGS[t][0]}: ${TAGS[t][1]}</span>`).join('')}`;
         res.wrong.forEach(w => { if (w.el && w.el.matches('input')) { const s = document.createElement('span'); s.className = 'sol'; s.textContent = w.want; w.el.after(s); } });
       }
-      if (segs.length) fb.insertAdjacentHTML('beforeend', `<details class="trans"><summary>Transkript</summary>${segs.map(s => (TRK[(DATA.audio[ex.book + ':' + s.id] ? ex.book : (ex.substitute || {}).book) + ':' + s.id] || {lines: []}).lines.filter(l => l.text).map(l => `<p>${l.speaker ? SPK[l.speaker] + ' ' : ''}${esc(l.text)}</p>`).join('')).join('<hr>')}</details>`);
-      pop(fb); b.textContent = 'Weiter'; b.dataset.state = 'next';
+      if (segs.length) fb.insertAdjacentHTML('beforeend', `<details class="trans"><summary>Transcript</summary>${segs.map(s => (TRK[(DATA.audio[ex.book + ':' + s.id] ? ex.book : (ex.substitute || {}).book) + ':' + s.id] || {lines: []}).lines.filter(l => l.text).map(l => `<p>${l.speaker ? SPK[l.speaker] + ' ' : ''}${esc(l.text)}</p>`).join('')).join('<hr>')}</details>`);
+      pop(fb); b.textContent = 'Next'; b.dataset.state = 'next';
     }
   };
 }
@@ -789,7 +806,7 @@ const App = {
     const d = document.createElement('dialog'); d.className = 'acct';
     if (Sync.state === 'in'){
       d.innerHTML = `<h2>Sync is on</h2><p>Signed in as <b>${esc(Sync.user.email || Sync.user.displayName || '')}</b>. Your progress is saved to the cloud and appears on every device where you sign in.</p>
-        <div class="row"><button class="btn" data-x="out">Sign out</button><button class="btn pri" data-x="close">Fertig</button></div>`;
+        <div class="row"><button class="btn" data-x="out">Sign out</button><button class="btn pri" data-x="close">Done</button></div>`;
     } else {
       d.innerHTML = `<h2>Sync your progress</h2><p>Sign in on each device (iPad, phone, laptop) and your progress follows you.</p>
         <form id="ef"><input id="em" type="email" autocomplete="username" placeholder="Email" required><input id="epw" type="password" autocomplete="current-password" placeholder="Password" required>
@@ -817,9 +834,9 @@ const App = {
   },
   showPage(book, page){
     const d = document.createElement('dialog'); d.className = 'pg';
-    d.innerHTML = `<button class="btn gh close" aria-label="Schließen">✕</button><img alt="Buchseite">`;
+    d.innerHTML = `<button class="btn gh close" aria-label="Close">✕</button><img alt="Book page">`;
     document.body.append(d); d.showModal();
-    Vault.url(`media/pages/${book}/p${String(page).padStart(3, '0')}.jpg`).then(u => { $('img', d).src = u; }, () => { $('img', d).alt = 'Seite nicht verfügbar'; }); d.addEventListener('close', () => d.remove()); d.onclick = e => { if (e.target === d || e.target.closest('.close')) d.close(); };
+    Vault.url(`media/pages/${book}/p${String(page).padStart(3, '0')}.jpg`).then(u => { $('img', d).src = u; }, () => { $('img', d).alt = 'Page not available'; }); d.addEventListener('close', () => d.remove()); d.onclick = e => { if (e.target === d || e.target.closest('.close')) d.close(); };
   },
   render(){
     Player.stop(); Player.onTime = null;
@@ -833,8 +850,8 @@ const App = {
 };
 
 function shell(cur){
-  const nav = [['today', 'Heute'], ['map', 'Kapitel'], ['p', 'Fortschritt'], ['m', 'Fehler']];
-  return `<header class="top"><a class="brand" href="#today" aria-label="Netzwerk A1, Heute"><span class="bt">Netzwerk</span> <span class="badge">A1</span></a>
+  const nav = [['today', 'Today'], ['map', 'Chapters'], ['p', 'Progress'], ['m', 'Mistakes']];
+  return `<header class="top"><a class="brand" href="#today" aria-label="Netzwerk A1, today"><span class="bt">Netzwerk</span> <span class="badge">A1</span></a>
     <nav>${nav.map(([h, t]) => `<a href="#${h}" class="${cur === h ? 'on' : ''}">${t}</a>`).join('')}</nav>${FB ? '<button id="acct" class="btn gh" onclick="App.account()"></button>' : ''}</header>
     <main id="main"></main>`;
 }
@@ -848,18 +865,20 @@ function planToday(){
   const tracks = DATA.tracks.filter(t => t.kapitel === k && DATA.audio[trackKey(t)] && !Prog.data.tl[trackKey(t)]);
   const errs = Prog.data.err.length;
   const blocks = [];
-  const add = (key, title, sub, href, kind, cont) => blocks.push({key, title, sub, href, kind, cont: !!cont});
+  const add = (key, title, sub, href, kind, cont, goal) => blocks.push({key, title, sub, href, kind, cont: !!cont, goal});
+  const BK = b => b === 'KB' ? 'Kursbuch' : 'Übungsbuch', insEn = e => e.instructions_en || e.instructions;
   const order = ['words', 'ex', 'listen', 'speak', 'ex', 'grammar', 'listen', 'ex', 'errors', 'speak'];
   let ei = 0, ti = 0, si = 0;
   for (const kind of order){
     if (blocks.length >= n) break;
-    if (kind === 'words' && (due || fresh)) add('words', 'Wörter', `${due} fällig${fresh ? `, ${Math.min(10, fresh)} neue` : ''}`, `#w/${k}/karten`, 'light');
-    if (kind === 'ex' && !nextEx[ei] && tracks[ti]){ const t = tracks[ti++]; add('l:' + trackKey(t), `Hören ${t.book === 'KB' ? 'Kursbuch' : 'Übungsbuch'} ${t.id}`, 'Hören, Diktat, Nachsprechen', `#l/${t.book}/${t.id}`, 'heavy'); }
-    if (kind === 'ex' && nextEx[ei]){ const e = nextEx[ei++]; add('ex:' + e.id, `Übungen ab ${e.book === 'KB' ? 'Kursbuch' : 'Übungsbuch'} ${e.aufgabe}`, e.instructions, `#ex/${e.id}`, 'heavy', true); }
-    if (kind === 'listen' && tracks[ti]){ const t = tracks[ti++]; add('l:' + trackKey(t), `Hören ${t.book === 'KB' ? 'Kursbuch' : 'Übungsbuch'} ${t.id}`, 'Hören, Diktat, Nachsprechen', `#l/${t.book}/${t.id}`, 'heavy'); }
-    if (kind === 'speak' && speak[si]){ const e = speak[si++]; add('ex:' + e.id, 'Sprechen', e.instructions, `#ex/${e.id}`, 'light'); }
-    if (kind === 'grammar' && KAP[k] && KAP[k].grammar) add('grammar', 'Grammatik', KAP[k].grammar.map(g => g.title).join(', '), `#k/${k}/grammatik`, 'light');
-    if (kind === 'errors' && errs) add('errors', 'Fehler wiederholen', `${errs} gespeichert`, '#m', 'light');
+    if (kind === 'words' && (due || fresh)){ const nw = Math.min(10, fresh); add('words', 'Words', `${due} due${nw ? `, ${nw} new` : ''}`, `#w/${k}/karten`, 'light', false,
+      `${due ? `Review the ${due} word${due > 1 ? 's' : ''} that are due${nw ? ` and learn ${nw} new ones` : ''}` : `Learn ${nw} new words from this chapter`}. Say each word out loud and rate yourself honestly.`); }
+    if (kind === 'ex' && !nextEx[ei] && tracks[ti]){ const t = tracks[ti++]; add('l:' + trackKey(t), `Listening: ${BK(t.book)} ${t.id}`, 'Listen, dictation, repeat after', `#l/${t.book}/${t.id}`, 'heavy', false, `Listen to ${BK(t.book)} track ${t.id} with the text, then type what you hear (dictation) and repeat it out loud.`); }
+    if (kind === 'ex' && nextEx[ei]){ const e = nextEx[ei++]; add('ex:' + e.id, `Exercises from ${BK(e.book)} ${e.aufgabe}`, insEn(e), `#ex/${e.id}`, 'heavy', true, `Work through the book exercises for 15 minutes, starting with ${BK(e.book)} ${e.aufgabe}: “${insEn(e)}” Read every German sentence out loud.`); }
+    if (kind === 'listen' && tracks[ti]){ const t = tracks[ti++]; add('l:' + trackKey(t), `Listening: ${BK(t.book)} ${t.id}`, 'Listen, dictation, repeat after', `#l/${t.book}/${t.id}`, 'heavy', false, `Listen to ${BK(t.book)} track ${t.id} with the text, then type what you hear (dictation) and repeat it out loud.`); }
+    if (kind === 'speak' && speak[si]){ const e = speak[si++]; add('ex:' + e.id, 'Speaking', insEn(e), `#ex/${e.id}`, 'light', false, `Speaking (${BK(e.book)} ${e.aufgabe}): ${insEn(e)} Record yourself and listen back.`); }
+    if (kind === 'grammar' && KAP[k] && KAP[k].grammar) add('grammar', 'Grammar', KAP[k].grammar.map(g => g.title).join(', '), `#k/${k}/grammatik`, 'light', false, `Read this chapter's grammar (${KAP[k].grammar.map(g => g.title).join(', ')}) and say the example sentences out loud.`);
+    if (kind === 'errors' && errs) add('errors', 'Review mistakes', `${errs} saved`, '#m', 'light', false, `Open your saved mistakes and redo the ones that come up most often.`);
   }
   return blocks;
 }
@@ -869,10 +888,10 @@ function todayPlan(){
   const min = Prog.data.set.min || 60, n = Math.max(2, Math.round(min / 15)), d = dayNo();
   let t = Prog.data.today;
   if (!t || t.d !== d) t = Prog.data.today = {d, done: []};
-  if (!t.blocks || t.min !== min || t.kap !== Prog.data.kap){
+  if (!t.blocks || t.min !== min || t.kap !== Prog.data.kap || t.pv !== 2){
     const keep = (t.blocks || []).filter(blockIsDone);
     const fresh = planToday().filter(b => !keep.some(x => x.key === b.key));
-    t.blocks = [...keep, ...fresh].slice(0, Math.max(n, keep.length)); t.min = min; t.kap = Prog.data.kap; Prog.save();
+    t.blocks = [...keep.filter(b => b.goal), ...fresh.filter(b => !keep.some(x => x.key === b.key && x.goal))].slice(0, Math.max(n, keep.length)); t.min = min; t.kap = Prog.data.kap; t.pv = 2; Prog.save();
   }
   return t.blocks;
 }
@@ -882,15 +901,18 @@ function vToday(m){
   const now = plan.findIndex(b => !isDone(b));
   const kDone = exOrder(k).length && exOrder(k).every(e => doneEx(e.id) || isOpen(e)), nextK = AVAILABLE.find(x => x > k);
   const row = (b, i) => { const dn = isDone(b), cls = dn ? 'done' : i === now ? 'now' : '';
-    return `<li class="${cls}"><a href="${b.href}" data-block="${esc(b.key)}"${b.cont ? ' data-cont="1"' : ''}><span class="t">${i * 15}–${(i + 1) * 15}</span><span class="z"><b>${esc(b.title)}</b><small>${esc(b.sub)}</small></span><span class="s">${dn ? '✓ erledigt' : i === now ? 'jetzt' : 'später'}</span></a></li>`; };
-  m.innerHTML = `<section class="hero"><p class="date">${new Date().toLocaleDateString('de-DE', {weekday: 'long', day: 'numeric', month: 'long'})}</p>
+    return `<li class="${cls}"><a href="${b.href}" data-block="${esc(b.key)}"${b.cont ? ' data-cont="1"' : ''}><span class="t">${i * 15}–${(i + 1) * 15}</span><span class="z"><b>${esc(b.title)}</b><small>${esc(b.sub)}</small></span><span class="s">${dn ? '✓ Done' : i === now ? 'Boarding' : 'Later'}</span></a></li>`; };
+  m.innerHTML = `<section class="hero"><p class="date">${new Date().toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'})}</p>
     <h1>Hallo Yousef!</h1>
-    <dl class="tally"><div><dt>Tage in Folge</dt><dd>${st}</dd></div><div><dt>Minuten heute</dt><dd>${Math.round(d.m)}<small> / ${min}</small></dd></div><div><dt>XP</dt><dd>${Prog.data.xp}</dd></div></dl></section>
-    <section class="when"><h2>Wie viel Zeit hast du heute?</h2><div class="seg">${[30, 60, 90, 120].map(x => `<button class="opt${x === min ? ' sel' : ''}" data-min="${x}">${x === 120 ? '120+' : x} Min</button>`).join('')}</div></section>
-    <section class="board" aria-label="Dein Fahrplan für heute"><header><h2>Dein Fahrplan</h2><span class="line"><span class="kb">${k}</span>${esc((KAP[k] || {}).title || (DATA.titles || {})[k] || '')}</span></header>
-    ${plan.length ? `<div class="row" aria-hidden="true"><span>Min</span><span>Ziel</span><span>Status</span></div><ol>${plan.map(row).join('')}</ol>` : '<p class="empty">Alles erledigt für heute. Toll!</p>'}</section>
-    ${now >= 0 ? `<p class="go"><a class="btn pri" href="${plan[now].href}" data-block="${esc(plan[now].key)}"${plan[now].cont ? ' data-cont="1"' : ''}>Starten: ${esc(plan[now].title)}</a></p>` : plan.length ? '<p class="go"><b>Alles erledigt für heute. Toll!</b></p>' : ''}
-    ${kDone ? `<p class="gbox tipbox">Kapitel ${k} is finished. ${nextK ? `Open <a href="#k/${nextK}">Kapitel ${nextK}</a> and tap <b>Dieses Kapitel lernen</b> to move your plan there.` : 'The next Kapitel is not ready yet. Keep reviewing words and listening.'}</p>` : ''}
+    <dl class="tally"><div><dt>day streak</dt><dd>${st}</dd></div><div><dt>minutes today</dt><dd>${Math.round(d.m)}<small> / ${min}</small></dd></div><div><dt>XP</dt><dd>${Prog.data.xp}</dd></div></dl></section>
+    <section class="when"><h2>How much time do you have today?</h2><div class="seg">${[30, 60, 90, 120].map(x => `<button class="opt${x === min ? ' sel' : ''}" data-min="${x}">${x === 120 ? '120+' : x} min</button>`).join('')}</div></section>
+    <section class="board" aria-label="Today's flight plan"><header><h2>${planeSVG('pl')}<span>Dein Flugplan<small>Today's flight plan</small></span></h2><span class="line"><span class="kb">${k}</span>${esc((KAP[k] || {}).title || (DATA.titles || {})[k] || '')}</span></header>
+    ${plan.length ? `<div class="row" aria-hidden="true"><span>Zeit<small>Time</small></span><span>Ziel<small>Destination</small></span><span>Hinweis<small>Status</small></span></div><ol>${plan.map(row).join('')}</ol>` : '<p class="empty">Nothing planned. Everything in this chapter is done.</p>'}</section>
+    ${now >= 0 ? `<p class="go"><a class="btn pri" href="${plan[now].href}" data-block="${esc(plan[now].key)}"${plan[now].cont ? ' data-cont="1"' : ''}>Start: ${esc(plan[now].title)}</a></p>` : plan.length ? '<p class="go"><b>All done for today. Toll! (Great!)</b></p>' : ''}
+    ${plan.length ? `<section class="goals" aria-label="Today's goals"><h2>Today's goals</h2><p class="hint">What to finish in your ${min}-minute session, in order.</p>
+      <ol>${plan.map((b, i) => `<li class="${isDone(b) ? 'done' : ''}"><span class="t">${i * 15}–${(i + 1) * 15} min</span><span>${esc(b.goal || b.title)}</span></li>`).join('')}</ol>
+      ${(KAP[k] || {}).objectives_en ? `<p class="aim"><b>This chapter's aim:</b> by the end you can ${KAP[k].objectives_en.map(o => esc(o)).join('; ')}.</p>` : ''}</section>` : ''}
+    ${kDone ? `<p class="gbox tipbox">Chapter ${k} is finished. ${nextK ? `Open <a href="#k/${nextK}">Chapter ${nextK}</a> and tap <b>Study this chapter</b> to move your plan there.` : 'The next chapter is not ready yet. Keep reviewing words and listening.'}</p>` : ''}
     <p class="hint">Each block takes about 15 minutes. Do them from top to bottom. You can stop after any block, or choose more time to add blocks.</p>`;
   m.onclick = e => {
     const b = e.target.closest('[data-min]'); if (b){ Prog.data.set.min = +b.dataset.min; Prog.save(); App.render(); }
@@ -911,12 +933,13 @@ function vMap(m){
   const pos = i => { const r = Math.floor(i / per), c = i % per; return [x0 + (r % 2 ? per - 1 - c : c) * gx, y0 + r * gy]; };
   let d = ''; for (let i = 0; i < 12; i++){ const [x, y] = pos(i); d += (i ? ' L' : 'M') + x + ' ' + y; if (i % per === per - 1 && i < 11){ const [x2, y2] = pos(i + 1); d += ` C${x + (Math.floor(i / per) % 2 ? -70 : 70)} ${y} ${x2 + (Math.floor(i / per) % 2 ? -70 : 70)} ${y2} ${x2} ${y2}`; } }
   const reached = AVAILABLE.length ? Math.max(...AVAILABLE) : 0;
-  m.innerHTML = `<section><h1>Kapitel</h1><p class="hint">Each station is one Kapitel of Netzwerk neu A1. The line fills as you finish exercises.</p>
-    <div class="mapwrap"><svg class="map" viewBox="0 0 ${W} ${y0 + 2 * gy + 80}" role="img" aria-label="Kapitel-Linie">
+  m.innerHTML = `<section><h1>Chapters</h1><p class="hint">Each station is one chapter (Kapitel) of Netzwerk neu A1. The red line fills as you finish exercises. The plane at the end is the Goethe A1 exam.</p>
+    <div class="mapwrap"><svg class="map" viewBox="0 0 ${W} ${y0 + 2 * gy + 80}" role="img" aria-label="Chapter line">
     <path d="${d}" class="rail"/><path d="${d}" class="rail-on" id="railOn"/>
     ${Array.from({length: 12}, (_, i) => { const [x, y] = pos(i), n = i + 1, av = AVAILABLE.includes(n), p = pctK(n);
-      return `<a href="${av ? '#k/' + n : '#map'}" class="st${av ? '' : ' off'}${n === Prog.data.kap ? ' cur' : ''}" aria-label="Kapitel ${n}"><circle cx="${x}" cy="${y}" r="17"/><circle cx="${x}" cy="${y}" r="17" class="ring" style="stroke-dasharray:${107 * p} 107"/><text x="${x}" y="${y + 5}" class="num">${n}</text>
-        ${wrap(T[n] || '', 18).map((ln, j) => `<text x="${x}" y="${y + 40 + j * 16}" class="lbl">${esc(ln)}</text>`).join('')}${av ? '' : `<text x="${x}" y="${y + 40 + wrap(T[n] || '', 18).length * 16}" class="soon">bald</text>`}</a>`; }).join('')}
+      return `<a href="${av ? '#k/' + n : '#map'}" class="st${av ? '' : ' off'}${n === Prog.data.kap ? ' cur' : ''}" aria-label="Chapter ${n}"><circle cx="${x}" cy="${y}" r="17"/><circle cx="${x}" cy="${y}" r="17" class="ring" style="stroke-dasharray:${107 * p} 107"/><text x="${x}" y="${y + 5}" class="num">${n}</text>
+        ${wrap(T[n] || '', 18).map((ln, j) => `<text x="${x}" y="${y + 40 + j * 16}" class="lbl">${esc(ln)}</text>`).join('')}${av ? '' : `<text x="${x}" y="${y + 40 + wrap(T[n] || '', 18).length * 16}" class="soon">soon</text>`}</a>`; }).join('')}
+    ${(() => { const [x, y] = pos(11); return `<path d="M${x + 24} ${y} H${x + 56}" class="rail-dash"/><g class="goal">${planeSVG('mpl', 60).replace('<svg ', `<svg x="${x + 56}" y="${y - 22}" width="44" height="44" `)}<text x="${x + 78}" y="${y - 44}" class="lbl">Goethe A1</text><text x="${x + 78}" y="${y - 28}" class="soon">exam</text></g>`; })()}
     </svg></div></section>`;
   const on = $('#railOn'), total = AVAILABLE.reduce((s, n) => s + pctK(n), 0) + Math.max(0, Math.min(...AVAILABLE, 1) - 1);
   const frac = Math.min(1, (total + (reached ? 0 : 0)) / 11);
@@ -926,44 +949,44 @@ function vMap(m){
 /* ---------- a Kapitel ---------- */
 function vKapitel(m, k, tab = 'uebungen'){
   k = +k; const K = KAP[k] || {n: k, title: (DATA.titles || {})[k]};
-  const tabs = [['uebungen', 'Übungen'], ['woerter', 'Wörter'], ['hoeren', 'Hören'], ['grammatik', 'Grammatik'], ['film', 'Film']];
-  m.innerHTML = `<section class="khead"><span class="kn">${k}</span><div><h1>${esc(K.title || '')}</h1>${k === Prog.data.kap ? '<p class="hint">Your daily plan uses this Kapitel.</p>' : `<p><button class="btn" data-setkap="${k}">Dieses Kapitel lernen</button> <span class="hint">Moves your daily plan to Kapitel ${k}.</span></p>`}${K.objectives ? `<ul class="obj">${K.objectives.map((o, i) => `<li>${esc(o)}<small>${esc((K.objectives_en || [])[i] || '')}</small></li>`).join('')}</ul>` : ''}</div></section>
+  const tabs = [['uebungen', 'Exercises'], ['woerter', 'Words'], ['hoeren', 'Listening'], ['grammatik', 'Grammar'], ['film', 'Film']];
+  m.innerHTML = `<section class="khead"><span class="kn">${k}</span><div><h1>${esc(K.title || '')}</h1>${k === Prog.data.kap ? '<p class="hint">Your daily plan uses this chapter.</p>' : `<p><button class="btn" data-setkap="${k}">Study this chapter</button> <span class="hint">Moves your daily plan to chapter ${k}.</span></p>`}${K.objectives ? `<ul class="obj">${K.objectives.map((o, i) => `<li>${esc(o)}<small>${esc((K.objectives_en || [])[i] || '')}</small></li>`).join('')}</ul>` : ''}</div></section>
     <nav class="tabs">${tabs.map(([t, n]) => `<a href="#k/${k}/${t}" class="${tab === t ? 'on' : ''}">${n}</a>`).join('')}</nav><section id="tab"></section>`;
   m.onclick = e => { const b = e.target.closest('[data-setkap]'); if (b){ Prog.data.kap = +b.dataset.setkap; Prog.save(); App.render(); } const g = e.target.closest('[data-blockdone]'); if (g){ blockDone(g.dataset.blockdone); App.block = null; } };
   const T = $('#tab');
   if (tab === 'uebungen'){
     const list = book => exOf(k).filter(e => e.book === book).map(e => { const r = Prog.data.ex[e.id]; const sc = r && r.best ? `${r.best[0]}/${r.best[1]}` : '';
-      return `<li class="${r ? 'done' : ''}"><a href="#ex/${e.id}"><span class="au">${esc(e.aufgabe)}</span><span class="ins">${esc(e.instructions)}</span><span class="ty">${isOpen(e) ? 'frei' : sc}</span></a></li>`; }).join('');
-    T.innerHTML = exOf(k).length ? `<h3>Kursbuch</h3><ul class="exl">${list('KB')}</ul><h3>Übungsbuch</h3><ul class="exl">${list('AB')}</ul>` : '<p class="hint">The exercises for this Kapitel are being prepared. Words and listening are ready.</p>';
+      return `<li class="${r ? 'done' : ''}"><a href="#ex/${e.id}"><span class="au">${esc(e.aufgabe)}</span><span class="ins"><span class="de">${esc(e.instructions)}</span>${e.instructions_en ? `<small>${esc(e.instructions_en)}</small>` : ''}</span><span class="ty">${isOpen(e) ? 'self-check' : sc}</span></a></li>`; }).join('');
+    T.innerHTML = exOf(k).length ? `<h3>Kursbuch <small>coursebook</small></h3><ul class="exl">${list('KB')}</ul><h3>Übungsbuch <small>workbook</small></h3><ul class="exl">${list('AB')}</ul>` : '<p class="hint">The exercises for this chapter are being prepared. Words and listening are ready.</p>';
   }
   if (tab === 'woerter'){
     const V = DATA.vocab.filter(v => v.kapitel === k), topics = [...new Set(V.map(v => v.topic))];
     const known = V.filter(v => isKnown(v.id)).length;
-    T.innerHTML = `<p><b>${V.length}</b> Wörter, ${known} gelernt, ${V.filter(v => isDue(v.id)).length} fällig</p>
-      <div class="seg wide">${[['karten', 'Karten'], ['artikel', 'der/die/das'], ['plural', 'Plural'], ['schreiben', 'Schreiben'], ['hoeren', 'Hören & tippen']].map(([mo, n]) => `<a class="btn" href="#w/${k}/${mo}">${n}</a>`).join('')}</div>
+    T.innerHTML = `<p><b>${V.length}</b> words, ${known} learned, ${V.filter(v => isDue(v.id)).length} due</p>
+      <div class="seg wide">${[['karten', 'Flashcards'], ['artikel', 'der/die/das'], ['plural', 'Plurals'], ['schreiben', 'Write the word'], ['hoeren', 'Listen & type']].map(([mo, n]) => `<a class="btn" href="#w/${k}/${mo}">${n}</a>`).join('')}</div>
       ${topics.map(t => `<h4>${esc(t)}</h4><ul class="vl">${V.filter(v => v.topic === t).map(v => `<li><span>${vocabWord(v)}${v.plural ? `<small>, ${esc(v.plural)}</small>` : ''}${v.er_form ? `<small>, ${esc(v.er_form)}</small>` : ''}</span><span class="en">${esc(v.en || '')}</span></li>`).join('')}</ul>`).join('')}`;
   }
   if (tab === 'hoeren'){
     const tr = DATA.tracks.filter(t => t.kapitel === k);
-    T.innerHTML = ['KB', 'AB'].map(b => `<h3>${b === 'KB' ? 'Kursbuch' : 'Übungsbuch'}</h3><ul class="exl">${tr.filter(t => t.book === b).map(t => { const has = DATA.audio[trackKey(t)]; const first = (t.lines.find(l => l.text) || {}).text || '';
-      return `<li class="${Prog.data.tl[trackKey(t)] ? 'done' : ''}${has ? '' : ' na'}"><a href="#l/${t.book}/${t.id}"><span class="au">${t.id}</span><span class="ins">${esc(first)}</span><span class="ty">${has ? '' : 'kein Audio'}</span></a></li>`; }).join('')}</ul>`).join('');
+    T.innerHTML = ['KB', 'AB'].map(b => `<h3>${b === 'KB' ? 'Kursbuch <small>coursebook</small>' : 'Übungsbuch <small>workbook</small>'}</h3><ul class="exl">${tr.filter(t => t.book === b).map(t => { const has = DATA.audio[trackKey(t)]; const first = (t.lines.find(l => l.text) || {}).text || '';
+      return `<li class="${Prog.data.tl[trackKey(t)] ? 'done' : ''}${has ? '' : ' na'}"><a href="#l/${t.book}/${t.id}"><span class="au">${t.id}</span><span class="ins">${esc(first)}</span><span class="ty">${has ? '' : 'no audio'}</span></a></li>`; }).join('')}</ul>`).join('');
   }
   if (tab === 'grammatik'){
     T.innerHTML = (K.grammar || []).map(g => `<div class="gbox"><h4>${esc(g.title)}</h4>${g.table ? `<table class="tbl"><thead><tr>${g.table.columns.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${g.table.rows.map(r => `<tr>${r.map((c, i) => i ? `<td>${esc(c)}</td>` : `<th>${esc(c)}</th>`).join('')}</tr>`).join('')}</tbody></table>` : ''}
       ${(g.examples || []).map(x => `<p class="gx">${x.map(esc).join(' – ')}</p>`).join('')}<p class="en">${esc(g.en || '')}</p></div>`).join('') +
-      (K.tips || []).map(t => `<div class="gbox tipbox"><h4>${esc(t.title)}</h4>${t.lines.map(l => `<p class="gx">${esc(l)}</p>`).join('')}${t.en ? `<p class="en">${esc(t.en)}</p>` : ''}</div>`).join('') || '<p class="hint">Grammar for this Kapitel is not read from the pages yet.</p>';
-    if (App.block === 'grammar') T.innerHTML += '<p class="go"><a class="btn pri" href="#today" data-blockdone="grammar">Fertig: zurück zum Fahrplan</a></p>';
+      (K.tips || []).map(t => `<div class="gbox tipbox"><h4>${esc(t.title)}</h4>${t.lines.map(l => `<p class="gx">${esc(l)}</p>`).join('')}${t.en ? `<p class="en">${esc(t.en)}</p>` : ''}</div>`).join('') || '<p class="hint">Grammar for this chapter is not ready yet.</p>';
+    if (App.block === 'grammar') T.innerHTML += '<p class="go"><a class="btn pri" href="#today" data-blockdone="grammar">Done: back to today’s plan</a></p>';
   }
   if (tab === 'film'){
-    T.innerHTML = `<p class="hint">Die Netzwerk-WG: the scenes for this Kapitel. The video files still need copying from the Drive.</p><ul class="exl">${(K.film || []).map(f => `<li class="na"><a href="#k/${k}/film"><span class="au">${f.scene}</span><span class="ins">${esc(f.title)}</span></a></li>`).join('')}</ul>`;
+    T.innerHTML = `<p class="hint">Die Netzwerk-WG (the flat share): the film scenes for this chapter. The video files still need copying from the Drive.</p><ul class="exl">${(K.film || []).map(f => `<li class="na"><a href="#k/${k}/film"><span class="au">${f.scene}</span><span class="ins">${esc(f.title)}</span></a></li>`).join('')}</ul>`;
   }
 }
 
 /* ---------- one exercise ---------- */
 function vEx(m, id){
-  const ex = EX[id]; if (!ex){ m.innerHTML = '<p>Übung nicht gefunden.</p>'; return; }
+  const ex = EX[id]; if (!ex){ m.innerHTML = '<p>Exercise not found.</p>'; return; }
   const seq = exOrder(ex.kapitel), i = seq.findIndex(e => e.id === id), nx = seq[i + 1];
-  m.innerHTML = `<p class="back"><a href="#k/${ex.kapitel}">← Kapitel ${ex.kapitel}</a><span>${App.block && App.cont ? `Fahrplan-Block: noch ${Math.max(1, 15 - Math.round((Date.now() - App.blockT) / 60e3))} Min` : `${i + 1} / ${seq.length}`}</span></p><div id="exhost"></div>`;
+  m.innerHTML = `<p class="back"><a href="#k/${ex.kapitel}">← Chapter ${ex.kapitel}</a><span>${App.block && App.cont ? `Plan block: ${Math.max(1, 15 - Math.round((Date.now() - App.blockT) / 60e3))} min left` : `${i + 1} / ${seq.length}`}</span></p><div id="exhost"></div>`;
   exercisePlayer(ex, $('#exhost'), () => {
     const blk = App.block;
     if (blk && blk.startsWith('ex:') && App.cont){             // an exercise block: keep going until its 15 minutes are used
@@ -987,22 +1010,22 @@ function vWords(m, k, mode = 'karten'){
   else if (mode === 'plural') q = shuffle(V.filter(v => v.article && pluralOf(v))).slice(0, 12);
   else q = shuffle(V.filter(v => v.en && v.pos !== 'number')).slice(0, 12);
   let i = 0, right = 0;
-  const end = () => { m.innerHTML = `<section class="card fin"><h2>Fertig!</h2><p>${mode === 'karten' ? `${q.length} Karten wiederholt.` : `${right} / ${q.length} richtig.`}</p><a class="btn pri" href="#k/${k}/woerter">Zurück</a> <a class="btn" href="#today">Heute</a></section>`;
+  const end = () => { m.innerHTML = `<section class="card fin"><h2>Fertig! <small>Done!</small></h2><p>${mode === 'karten' ? `${q.length} cards reviewed.` : `${right} / ${q.length} correct.`}</p><a class="btn pri" href="#today">Back to today's plan</a> <a class="btn" href="#k/${k}/woerter">All words</a></section>`;
     if (App.block === 'words'){ blockDone('words'); App.block = null; } Prog.xp(q.length ? 3 : 0); Prog.save(); };
   const draw = () => {
     if (i >= q.length) return end();
     const v = q[i];
-    const head = `<p class="back"><a href="#k/${k}/woerter">← Wörter</a><span>${i + 1} / ${q.length}</span></p>`;
+    const head = `<p class="back"><a href="#k/${k}/woerter">← Words</a><span>${i + 1} / ${q.length}</span></p>`;
     if (mode === 'karten'){
-      m.innerHTML = head + `<section class="card flip" tabindex="0"><div class="front"><p class="big">${vocabWord(v)}</p>${v.plural ? `<p class="sub">Plural: ${esc(pluralOf(v) || v.plural)}</p>` : ''}<button class="ib say" data-say="${esc((v.article ? v.article + ' ' : '') + v.lemma)}" aria-label="Anhören">🔊</button><p class="hint">Tap the card to see the meaning.</p></div>
-        <div class="back" hidden><p class="big en">${esc(v.en || '')}</p>${v.example ? `<p class="sub">${esc(v.example)}</p>` : ''}<div class="grades">${['Nochmal', 'Schwer', 'Gut', 'Leicht'].map((g, gi) => `<button class="btn g${gi}" data-g="${gi}">${g}</button>`).join('')}</div></div></section><p class="note">🔊 = the iPad's German voice (not the book's audio)</p>`;
+      m.innerHTML = head + `<section class="card flip" tabindex="0"><div class="front"><p class="big">${vocabWord(v)}</p>${v.plural ? `<p class="sub">Plural: ${esc(pluralOf(v) || v.plural)}</p>` : ''}<button class="ib say" data-say="${esc((v.article ? v.article + ' ' : '') + v.lemma)}" aria-label="Listen">🔊</button><p class="hint">Tap the card to see the meaning.</p></div>
+        <div class="back" hidden><p class="big en">${esc(v.en || '')}</p>${v.example ? `<p class="sub">${esc(v.example)}</p>` : ''}<div class="grades">${['Again', 'Hard', 'Good', 'Easy'].map((g, gi) => `<button class="btn g${gi}" data-g="${gi}">${g}</button>`).join('')}</div></div></section><p class="note">🔊 = the iPad's German voice (not the book's audio)</p>`;
     } else if (mode === 'artikel'){
       m.innerHTML = head + `<section class="card"><p class="big">${esc(v.lemma)}</p><div class="arts">${['der', 'die', 'das'].map(a => `<button class="btn art-${a}" data-a="${a}">${a}</button>`).join('')}</div><p class="sub en">${esc(v.en || '')}</p></section>`;
     } else if (mode === 'plural'){
-      m.innerHTML = head + `<section class="card"><p class="big">${vocabWord(v)}</p><p class="sub">die … ?</p><input class="gap free big-in" data-want="${esc(pluralOf(v))}" placeholder="Plural" autocapitalize="words" autocorrect="off" spellcheck="false"><button class="btn pri" data-act="chk">Prüfen</button><p class="fbw"></p></section>`;
+      m.innerHTML = head + `<section class="card"><p class="big">${vocabWord(v)}</p><p class="sub">die … ?</p><input class="gap free big-in" data-want="${esc(pluralOf(v))}" placeholder="Plural" autocapitalize="words" autocorrect="off" spellcheck="false"><button class="btn pri" data-act="chk">Check</button><p class="fbw"></p></section>`;
     } else {
       const want = (v.article ? v.article + ' ' : '') + v.lemma;
-      m.innerHTML = head + `<section class="card"><p class="big en">${esc(v.en)}</p>${mode === 'hoeren' ? `<button class="btn say" data-say="${esc(want)}">🔊 Anhören</button>` : ''}<input class="gap free big-in" data-want="${esc(want)}" placeholder="${v.article ? 'der/die/das + Wort' : 'Wort'}" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="btn pri" data-act="chk">Prüfen</button><p class="fbw"></p></section>`;
+      m.innerHTML = head + `<section class="card"><p class="big en">${esc(v.en)}</p>${mode === 'hoeren' ? `<button class="btn say" data-say="${esc(want)}">🔊 Listen</button>` : ''}<input class="gap free big-in" data-want="${esc(want)}" placeholder="${v.article ? 'der/die/das + Wort' : 'Wort'}" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="btn pri" data-act="chk">Check</button><p class="fbw"></p></section>`;
       if (mode === 'hoeren') tts(want);
     }
     const inp = $('input.big-in', m); if (inp) inp.focus();
@@ -1021,9 +1044,9 @@ function vWords(m, k, mode = 'karten'){
       const inp = $('input.big-in', m); if (inp.dataset.state){ i++; draw(); return; }
       const r = judge(inp.value, inp.dataset.want, ''); const fb = $('.fbw', m);
       inp.classList.add(r.ok ? 'ok' : 'no'); if (r.ok) right++;
-      fb.innerHTML = r.ok ? '<b class="good">Richtig!</b>' : `<b>${esc(inp.dataset.want)}</b>${TAGS[r.tag] && r.tag !== 'other' ? ` <span class="tag">${TAGS[r.tag][0]}: ${TAGS[r.tag][1]}</span>` : ''}`;
+      fb.innerHTML = r.ok ? '<b class="good">Correct!</b>' : `<b>${esc(inp.dataset.want)}</b>${TAGS[r.tag] && r.tag !== 'other' ? ` <span class="tag">${TAGS[r.tag][0]}: ${TAGS[r.tag][1]}</span>` : ''}`;
       if (!r.ok) Prog.mistake({ex: 'vocab:' + q[i].id, given: inp.value, want: inp.dataset.want, tag: r.tag});
-      rate(q[i].id, r.ok ? 2 : 0); inp.dataset.state = 1; e.target.textContent = 'Weiter';
+      rate(q[i].id, r.ok ? 2 : 0); inp.dataset.state = 1; e.target.textContent = 'Next';
     }
   };
   m.onkeydown = e => { if (e.key === 'Enter'){ const b = $('[data-act="chk"]', m); if (b) b.click(); } };
@@ -1033,24 +1056,24 @@ function vWords(m, k, mode = 'karten'){
 /* ---------- listening: tap a line, dictation, shadowing ---------- */
 function vListen(m, book, id){
   const t = TRK[book + ':' + id], seg = DATA.audio[book + ':' + id];
-  if (!t){ m.innerHTML = '<p>Track nicht gefunden.</p>'; return; }
+  if (!t){ m.innerHTML = '<p>Track not found.</p>'; return; }
   const lines = t.lines.map((l, k) => ({...l, k})).filter(l => l.text);
   const T = k => seg && seg.L[k];
   Player.prefetch([seg]);
   let hide = false, mode = 'read', di = 0;
-  m.innerHTML = `<p class="back"><a href="#k/${t.kapitel}/hoeren">← Hören</a></p><section><h2>Track ${t.id}${t.part ? ' ' + esc(t.part) : ''} <small>${book === 'KB' ? 'Kursbuch' : 'Übungsbuch'}</small></h2>
+  m.innerHTML = `<p class="back"><a href="#k/${t.kapitel}/hoeren">← Listening</a></p><section><h2>Track ${t.id}${t.part ? ' ' + esc(t.part) : ''} <small>${book === 'KB' ? 'Kursbuch' : 'Übungsbuch'}</small></h2>
     ${seg ? '' : '<p class="warn">The audio for this track is not in the Drive.</p>'}
-    <div class="tools"><button class="btn pri" data-act="all">▶ Alles</button><button class="btn gh" data-act="rate">${Player.rate === 1 ? '1×' : '0.75×'}</button><button class="btn gh" data-act="hide">Text verstecken</button><button class="btn" data-act="dict">Diktat</button><button class="btn" data-act="shadow">Nachsprechen</button></div>
+    <div class="tools"><button class="btn pri" data-act="all">▶ Play all</button><button class="btn gh" data-act="rate">${Player.rate === 1 ? '1×' : '0.75×'}</button><button class="btn gh" data-act="hide">Hide text</button><button class="btn" data-act="dict">Dictation</button><button class="btn" data-act="shadow">Repeat after</button></div>
     <div class="tr" id="tr">${lines.map(l => `<p class="tl" data-k="${l.k}"><span class="spk">${l.speaker ? SPK[l.speaker] : ''}</span><span class="tx">${esc(l.text)}</span></p>`).join('')}</div><div id="drill"></div></section>`;
   Player.onTime = (now, playing) => { $$('.tl', m).forEach(p => { const tt = T(p.dataset.k); p.classList.toggle('cur', !!(playing && tt && now >= tt[0] - 0.05 && now <= tt[1] + 0.15)); }); if (!playing && seg && now >= seg.e - 0.3){ Prog.data.tl[book + ':' + id] = Date.now(); Prog.save(); if (App.block === 'l:' + book + ':' + id) blockDone(App.block); } };
   const playLine = k => { const tt = T(k); if (tt) Player.play(seg, Math.max(0, tt[0] - 0.15), tt[1] + 0.25); };
   const drill = () => {
     const D = $('#drill');
     if (mode === 'read'){ D.innerHTML = ''; return; }
-    if (di >= lines.length){ D.innerHTML = `<p class="good"><b>Fertig!</b></p>`; Prog.data.tl[book + ':' + id] = Date.now(); Prog.xp(5); Prog.save(); if (App.block === 'l:' + book + ':' + id) blockDone(App.block); return; }
+    if (di >= lines.length){ D.innerHTML = `<p class="good"><b>Done!</b></p>`; Prog.data.tl[book + ':' + id] = Date.now(); Prog.xp(5); Prog.save(); if (App.block === 'l:' + book + ':' + id) blockDone(App.block); return; }
     const l = lines[di];
-    if (mode === 'dict') D.innerHTML = `<div class="card"><p class="sub">Satz ${di + 1} / ${lines.length}</p><button class="btn" data-act="again">▶ Nochmal</button><input class="gap free big-in" data-want="${esc(l.text)}" placeholder="Was hören Sie?" autocapitalize="sentences" autocorrect="off" spellcheck="false"><button class="btn pri" data-act="dchk">Prüfen</button><p class="fbw"></p></div>`;
-    else D.innerHTML = `<div class="card"><p class="sub">Satz ${di + 1} / ${lines.length}</p><p class="big-s">${esc(l.text)}</p><button class="btn" data-act="again">▶ Anhören</button>${recBox()}<button class="btn pri" data-act="snext">Weiter</button></div>`;
+    if (mode === 'dict') D.innerHTML = `<div class="card"><p class="sub">Satz ${di + 1} / ${lines.length}</p><button class="btn" data-act="again">▶ Again</button><input class="gap free big-in" data-want="${esc(l.text)}" placeholder="Was hören Sie?" autocapitalize="sentences" autocorrect="off" spellcheck="false"><button class="btn pri" data-act="dchk">Check</button><p class="fbw"></p></div>`;
+    else D.innerHTML = `<div class="card"><p class="sub">Satz ${di + 1} / ${lines.length}</p><p class="big-s">${esc(l.text)}</p><button class="btn" data-act="again">▶ Listen</button>${recBox()}<button class="btn pri" data-act="snext">Next</button></div>`;
     playLine(l.k); const inp = $('input', D); if (inp) inp.focus();
   };
   m.onclick = async e => {
@@ -1067,11 +1090,11 @@ function vListen(m, book, id){
       const want = lines[di].text, g = bare(inp.value), w = bare(want);
       const words = w.split(' '), got = g.split(' '), okw = words.filter((x, i) => fold((got[i] || '').toLowerCase()) === fold(x.toLowerCase())).length;
       const r = judge(inp.value, want, ''); inp.classList.add(r.ok ? 'ok' : okw / words.length > 0.7 ? 'near' : 'no');
-      $('#drill .fbw').innerHTML = r.ok ? '<b class="good">Perfekt!</b>' : `<b>${esc(want)}</b> <small>${okw}/${words.length} Wörter richtig</small>`;
+      $('#drill .fbw').innerHTML = r.ok ? '<b class="good">Perfect!</b>' : `<b>${esc(want)}</b> <small>${okw}/${words.length} Wörter richtig</small>`;
       if (!r.ok) Prog.mistake({ex: 'listen:' + book + ':' + id, given: inp.value, want, tag: r.tag});
-      inp.dataset.state = 1; b.textContent = 'Weiter'; Prog.save();
+      inp.dataset.state = 1; b.textContent = 'Next'; Prog.save();
     }
-    if (a === 'rec'){ if (b.classList.contains('on')){ Rec.stop(); return; } try { b.classList.add('on'); b.textContent = '■ Stopp'; const url = await Rec.start(); const au = $('.mine', m); au.src = url; au.hidden = false; } catch (err){} b.classList.remove('on'); b.textContent = '● Nochmal'; }
+    if (a === 'rec'){ if (b.classList.contains('on')){ Rec.stop(); return; } try { b.classList.add('on'); b.textContent = '■ Stop'; const url = await Rec.start(); const au = $('.mine', m); au.src = url; au.hidden = false; } catch (err){} b.classList.remove('on'); b.textContent = '● Record again'; }
     if (a === 'asr'){ const out = $('.asr-out', m); out.textContent = '…'; listenOnce().then(x => { out.textContent = '„' + x + '“'; }, () => { out.textContent = 'not available'; }); }
   };
   m.onkeydown = e => { if (e.key === 'Enter'){ const bt = $('[data-act="dchk"]', m); if (bt) bt.click(); } };
@@ -1083,12 +1106,12 @@ function vProgress(m){
   const tags = {}; Prog.data.err.forEach(e => { tags[e.tag] = (tags[e.tag] || 0) + 1; });
   const byType = {}; DATA.exercises.forEach(e => { const r = Prog.data.ex[e.id]; if (r && r.best && !isOpen(e)){ const b = byType[e.type] || (byType[e.type] = [0, 0]); b[0] += r.best[0]; b[1] += r.best[1]; } });
   const week = days.slice(-7).reduce((s, d) => s + ((D[d] || {}).m || 0), 0);
-  m.innerHTML = `<h1>Fortschritt</h1><dl class="tally grid">${[['Tage in Folge', streak()], ['Min diese Woche', Math.round(week)], ['Wörter gelernt', Object.keys(Prog.data.fc).filter(isKnown).length], ['Wörter fällig', dueCards().length], ['XP', Prog.data.xp]].map(([t, n]) => `<div><dt>${t}</dt><dd>${n}</dd></div>`).join('')}</dl>
-    <h3>Letzte 14 Tage</h3><svg class="bars" viewBox="0 0 280 90" role="img" aria-label="Minuten pro Tag">${days.map((d, i) => { const v = (D[d] || {}).m || 0, h = 70 * v / maxm; return `<rect${d === dayNo() ? ' class="today"' : ''} x="${i * 20 + 3}" y="${75 - h}" width="14" height="${Math.max(1, h)}" rx="2"><title>${Math.round(v)} Min</title></rect>`; }).join('')}<line x1="0" x2="280" y1="75.5" y2="75.5"/></svg>
-    <h3>Kapitel</h3>${AVAILABLE.map(k => { const V = DATA.vocab.filter(v => v.kapitel === k); return `<div class="kbar"><span>Kapitel ${k}</span><div class="bar"><i style="width:${Math.round(pctK(k) * 100)}%"></i></div><small>${Math.round(pctK(k) * 100)}% Übungen, ${V.filter(v => isKnown(v.id)).length}/${V.length} Wörter</small></div>`; }).join('')}
-    <h3>Genauigkeit nach Übungstyp</h3><ul class="vl">${Object.entries(byType).map(([t, [a, b]]) => `<li><span>${esc(t.replace(/_/g, ' '))}</span><span>${Math.round(100 * a / Math.max(1, b))}%</span></li>`).join('') || '<li>Noch keine Daten.</li>'}</ul>
-    <h3>Häufigste Fehler</h3><ul class="vl">${Object.entries(tags).sort((a, b) => b[1] - a[1]).map(([t, n]) => `<li><span>${esc((TAGS[t] || [t])[0])}</span><span>${n}</span></li>`).join('') || '<li>Noch keine Fehler.</li>'}</ul>
-    <p><button class="btn" data-act="backup">Backup herunterladen</button> <label class="btn gh">Backup laden<input type="file" accept="application/json" hidden></label></p>`;
+  m.innerHTML = `<h1>Progress</h1><dl class="tally grid">${[['day streak', streak()], ['minutes this week', Math.round(week)], ['words learned', Object.keys(Prog.data.fc).filter(isKnown).length], ['words due', dueCards().length], ['XP', Prog.data.xp]].map(([t, n]) => `<div><dt>${t}</dt><dd>${n}</dd></div>`).join('')}</dl>
+    <h3>Last 14 days</h3><svg class="bars" viewBox="0 0 280 90" role="img" aria-label="Minutes per day">${days.map((d, i) => { const v = (D[d] || {}).m || 0, h = 70 * v / maxm; return `<rect${d === dayNo() ? ' class="today"' : ''} x="${i * 20 + 3}" y="${75 - h}" width="14" height="${Math.max(1, h)}" rx="2"><title>${Math.round(v)} min</title></rect>`; }).join('')}<line x1="0" x2="280" y1="75.5" y2="75.5"/></svg>
+    <h3>Chapters</h3>${AVAILABLE.map(k => { const V = DATA.vocab.filter(v => v.kapitel === k); return `<div class="kbar"><span>Chapter ${k}</span><div class="bar"><i style="width:${Math.round(pctK(k) * 100)}%"></i></div><small>${Math.round(pctK(k) * 100)}% of exercises, ${V.filter(v => isKnown(v.id)).length}/${V.length} words</small></div>`; }).join('')}
+    <h3>Accuracy by exercise type</h3><ul class="vl">${Object.entries(byType).map(([t, [a, b]]) => `<li><span>${esc(t.replace(/_/g, ' '))}</span><span>${Math.round(100 * a / Math.max(1, b))}%</span></li>`).join('') || '<li>No data yet.</li>'}</ul>
+    <h3>Most common mistakes</h3><ul class="vl">${Object.entries(tags).sort((a, b) => b[1] - a[1]).map(([t, n]) => `<li><span>${esc((TAGS[t] || [t])[0])}</span><span>${n}</span></li>`).join('') || '<li>No mistakes yet.</li>'}</ul>
+    <p><button class="btn" data-act="backup">Download backup</button> <label class="btn gh">Load backup<input type="file" accept="application/json" hidden></label></p>`;
   m.onclick = e => { if (e.target.closest('[data-act="backup"]')){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(Prog.data)], {type: 'application/json'})); a.download = `netzwerk-a1-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click(); } };
   m.onchange = e => { const f = e.target.files && e.target.files[0]; if (f) f.text().then(t => { if (Prog.merge(JSON.parse(t))){ Prog.save(); App.render(); } }); };
 }
@@ -1098,10 +1121,10 @@ function vMistakes(m){
   const E = Prog.data.err.slice().reverse(), by = {};
   E.forEach(e => (by[e.tag] = by[e.tag] || []).push(e));
   const link = e => e.ex.startsWith('vocab:') ? `#w/${(VOC[e.ex.slice(6)] || {}).kapitel || 1}/schreiben` : e.ex.startsWith('listen:') ? `#l/${e.ex.split(':')[1]}/${e.ex.split(':')[2]}` : `#ex/${e.ex}`;
-  m.innerHTML = `<h1>Fehler</h1><p class="hint">Every wrong answer lands here, grouped by the kind of mistake. Open one to practise it again.</p>` +
+  m.innerHTML = `<h1>Mistakes</h1><p class="hint">Every wrong answer lands here, grouped by the kind of mistake. Open one to practise it again.</p>` +
     (Object.entries(by).sort((a, b) => b[1].length - a[1].length).map(([t, list]) => `<div class="gbox"><h4>${esc((TAGS[t] || [t])[0])} <small>${list.length}</small></h4><p class="en">${esc((TAGS[t] || ['', ''])[1])}</p>
-      <ul class="errs">${list.slice(0, 12).map(e => `<li><a href="${link(e)}"><s>${esc(e.given || '—')}</s> → <b>${esc(e.want)}</b></a></li>`).join('')}</ul></div>`).join('') || '<p>Noch keine Fehler. Super!</p>') +
-    (App.block === 'errors' ? '<p class="go"><a class="btn pri" href="#today" data-blockdone="errors">Fertig: zurück zum Fahrplan</a></p>' : '');
+      <ul class="errs">${list.slice(0, 12).map(e => `<li><a href="${link(e)}"><s>${esc(e.given || '—')}</s> → <b>${esc(e.want)}</b></a></li>`).join('')}</ul></div>`).join('') || '<p>No mistakes yet. Super!</p>') +
+    (App.block === 'errors' ? '<p class="go"><a class="btn pri" href="#today" data-blockdone="errors">Done: back to today’s plan</a></p>' : '');
   m.onclick = e => { const g = e.target.closest('[data-blockdone]'); if (g){ blockDone(g.dataset.blockdone); App.block = null; } };
 }
 
@@ -1116,7 +1139,7 @@ function showUnlock(msg){
   $('#app').innerHTML = `<header class="top"><span class="brand">Netzwerk <span class="badge">A1</span></span></header><main class="unlock">
     <h1>Hallo Yousef!</h1><p>Enter the passphrase to open the course on this device. You only need to do this once.</p>
     <form id="uf"><input id="pw" type="password" autocomplete="current-password" placeholder="Passphrase" autocapitalize="off" autocorrect="off" spellcheck="false" required>
-    <button class="btn pri" type="submit">Öffnen</button></form><p class="fbw" role="status">${msg ? esc(msg) : ''}</p></main>`;
+    <button class="btn pri" type="submit">Open</button></form><p class="fbw" role="status">${msg ? esc(msg) : ''}</p></main>`;
   $('#uf').onsubmit = async e => {
     e.preventDefault(); const b = $('#uf button'); b.disabled = true; $('.fbw').textContent = 'Einen Moment …';
     try { await Vault.unlock($('#pw').value); boot(); } catch (err){ b.disabled = false; $('.fbw').textContent = 'That passphrase did not work. Check it and try again.'; }
