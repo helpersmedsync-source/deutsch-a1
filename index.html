@@ -262,6 +262,20 @@ dialog.film{width:min(96vw,900px);padding:1rem}dialog.film h2{margin:.2rem 3rem 
 /* dice */
 .dice{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin:.6rem 0}.dice-out{margin:0;font-size:1.05rem}.dice-out b{white-space:nowrap}
 .lr .chip.say{font-weight:700}
+/* board game */
+.bg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;max-width:36rem;margin:.6rem 0}
+.bgc{aspect-ratio:1;min-width:0;border:2px solid var(--line);border-radius:8px;background:var(--card);font:700 1.05rem/1 var(--f-display);color:var(--ink);cursor:pointer;position:relative;padding:0}
+.bgc.st,.bgc.zl{background:var(--black);color:#fff;border-color:var(--black);font-size:.95rem}
+.bgc .bd{position:absolute;right:2px;bottom:1px;font-size:.7rem}
+.bgc.on{background:var(--gold);border-color:var(--ink);color:var(--black);box-shadow:0 0 0 3px var(--red)}
+.bgc.on::after{content:"✈";position:absolute;top:1px;left:3px;font-size:.8rem}
+.bgctl{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin:.4rem 0}.bgmsg{font-weight:700}
+.btn.pri2{background:var(--red);color:#fff;border-color:var(--red)}
+.bgcard{border:2px solid var(--ink);border-radius:var(--r);padding:.8rem 1rem;margin:.6rem 0;background:var(--card)}
+.bgn{margin:0;font:700 .95rem var(--f-display);color:var(--ink2)}.bgt{font-size:1.15rem;margin:.3rem 0}
+/* letter game */
+.lgl{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.4rem}.lgl li{padding:.25rem .6rem;border-radius:8px;background:var(--paper)}
+.lgl li.y{background:#E3F2E7}.lgl li.n{background:#fbe9e8}.lgw{min-width:14rem}
 </style>
 </head><body>
 <div id="app"></div>
@@ -308,7 +322,7 @@ ts-fsrs/dist/index.mjs:
 'use strict';
 let DATA = null;
 const FB = {"apiKey":"AIzaSyDV_DBWgICkiSgg_vLsa_QqpRRkSRx_GRo","authDomain":"deutsch-fb68a.firebaseapp.com","projectId":"deutsch-fb68a","storageBucket":"deutsch-fb68a.firebasestorage.app","messagingSenderId":"860383033303","appId":"1:860383033303:web:47ca4e8be8bd1b551b7d92"}
-, ENC = {"salt": "lPPmeko4l2yZGc9Vwjwdpg==", "iter": 310000, "v": "34ec0dc81c"};   // ENC set = content and media are encrypted (published build)
+, ENC = {"salt": "lPPmeko4l2yZGc9Vwjwdpg==", "iter": 310000, "v": "065299314a"};   // ENC set = content and media are encrypted (published build)
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const DAYMS = 86400000;
@@ -654,6 +668,75 @@ function wireCommon(root){
 }
 
 const R = {};
+/* board game: roll, do the task on the field, check yourself; wrong = one field back */
+R.board_game = ex => {
+  const F = ex.fields, N = F.length;
+  const cell = i => i === 0 ? '<b>Start</b>' : i > N ? '<b>Ziel</b>' : `<span class="bn">${i}</span>${F[i - 1].again ? '<span class="bd">🎲</span>' : ''}`;
+  return {html: (ex.tip ? `<p class="tip">${esc(ex.tip)}</p>` : '') + `<p class="hint">Roll the dice and move the plane. Do the task on your field out loud, then check the answer. Right: roll again. Wrong: go back one field. You can also tap any field to practise it.</p>
+    <div class="bg">${Array.from({length: N + 2}, (_, i) => `<button type="button" class="bgc${i === 0 ? ' st' : ''}${i > N ? ' zl' : ''}" data-i="${i}">${cell(i)}</button>`).join('')}</div>
+    <div class="bgctl"><button type="button" class="btn pri2" data-g="roll">🎲 Roll</button><span class="bgmsg" aria-live="polite"></span></div>
+    <div class="bgcard" hidden></div>`,
+  wire(root){
+    let pos = 0, rolls = 0, wait = false;
+    const msg = t => { $('.bgmsg', root).innerHTML = t; };
+    const place = () => $$('.bgc', root).forEach(c => c.classList.toggle('on', +c.dataset.i === pos));
+    const card = (i, moving) => {
+      const f = F[i - 1], c = $('.bgcard', root); c.hidden = false;
+      c.innerHTML = `<p class="bgn">Field ${i}</p><p class="bgt">${esc(f.task).replace(/\n/g, '<br>')}</p>${f.en ? `<p class="hint">${esc(f.en)}</p>` : ''}
+        <details class="model"><summary>Show answer</summary>${(f.answer || []).map(a => `<p>${esc(a)} ${sayBtn(a)}</p>`).join('')}</details>
+        ${moving ? '<p class="bgq"><button type="button" class="btn" data-g="ok">✓ I got it</button> <button type="button" class="btn gh" data-g="no">✗ Not yet</button></p>' : ''}`;
+    };
+    place();
+    root.addEventListener('click', e => {
+      const g = e.target.closest('[data-g]'), c = e.target.closest('.bgc');
+      if (c && !wait){ const i = +c.dataset.i; if (i >= 1 && i <= N && !F[i - 1].again) card(i, false); return; }
+      if (!g) return;
+      if (g.dataset.g === 'roll'){
+        if (wait) { msg('First check your answer on this field.'); return; }
+        if (pos > N){ pos = 0; rolls = 0; }
+        const d = 1 + Math.floor(Math.random() * 6); rolls++;
+        pos = Math.min(pos + d, N + 1); place();
+        if (pos > N){ msg(`${'⚀⚁⚂⚃⚄⚅'[d - 1]} Ziel! You landed in ${rolls} rolls. Roll again to play another round.`); $('.bgcard', root).hidden = true; tts('Super! Ziel!'); return; }
+        if (F[pos - 1].again){ msg(`${'⚀⚁⚂⚃⚄⚅'[d - 1]} Field ${pos}: Würfeln Sie noch einmal! Roll again.`); $('.bgcard', root).hidden = true; return; }
+        msg(`${'⚀⚁⚂⚃⚄⚅'[d - 1]} You rolled ${d}.`); wait = true; card(pos, true);
+      }
+      if (g.dataset.g === 'ok'){ wait = false; msg('Richtig! Roll again.'); $('.bgq', root).remove(); }
+      if (g.dataset.g === 'no'){ wait = false; pos = Math.max(0, pos - 1); place(); msg('Back one field. Roll again.'); $('.bgq', root).remove(); }
+    });
+  },
+  selfrated: true};
+};
+/* letter game: the app thinks of a letter; ask with words, then guess it */
+R.letter_game = ex => ({
+  html: (ex.tip ? `<p class="tip">${esc(ex.tip)}</p>` : '') + `<p class="hint">I am thinking of a letter. Type a German word: I say „Ja!“ if my letter is in it, „Nein!“ if not. When you know the letter, guess it.</p>
+    <div class="lg"><p><input class="gap free lgw" placeholder="a German word …" autocapitalize="off" autocorrect="off" spellcheck="false"> <button type="button" class="btn" data-l="ask">Ask</button></p>
+    <ul class="lgl"></ul>
+    <p><input class="gap lgg" maxlength="2" size="3" placeholder="?" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="your letter"> <button type="button" class="btn pri2" data-l="guess">Guess the letter</button> <span class="lgm" aria-live="polite"></span></p></div>`,
+  wire(root){
+    const pool = (ex.letters || 'AEINRSTLHUGMOBDKF').split('');
+    let secret = pool[Math.floor(Math.random() * pool.length)], asked = 0, won = 0;
+    const has = w => w.toUpperCase().includes(secret);
+    root.addEventListener('click', e => {
+      const b = e.target.closest('[data-l]'); if (!b) return;
+      if (b.dataset.l === 'ask'){
+        const inp = $('.lgw', root), w = inp.value.trim(); if (!w) return; asked++;
+        const yes = has(w); tts(yes ? 'Ja!' : 'Nein!');
+        $('.lgl', root).insertAdjacentHTML('beforeend', `<li class="${yes ? 'y' : 'n'}">${esc(w)} – <b>${yes ? 'Ja!' : 'Nein!'}</b></li>`);
+        inp.value = ''; inp.focus();
+      }
+      if (b.dataset.l === 'guess'){
+        const g = $('.lgg', root).value.trim().toUpperCase(); if (!g) return;
+        if (g === secret){ won++; tts('Richtig! Der Buchstabe ist ' + secret);
+          $('.lgm', root).innerHTML = `<b class="good">Richtig! It was ${secret} (${asked} words). New letter – play again!</b>`;
+          secret = pool[Math.floor(Math.random() * pool.length)]; asked = 0; $('.lgl', root).innerHTML = ''; }
+        else { tts('Nein, nicht ' + g); $('.lgm', root).textContent = `No, not ${g}. Ask with more words.`; }
+        $('.lgg', root).value = '';
+      }
+    });
+    root.addEventListener('keydown', e => { if (e.key === 'Enter'){ if (e.target.matches('.lgw')) $('[data-l="ask"]', root).click(); if (e.target.matches('.lgg')) $('[data-l="guess"]', root).click(); } });
+  },
+  selfrated: true
+});
 /* word search: tap the first and the last letter of a word */
 R.word_search = ex => {
   const G = ex.grid.map(r => [...r]);
@@ -735,7 +818,7 @@ R.ordering = ex => ({
 });
 R.categorize = ex => {
   const labels = ex.categories.map(c => c.label);
-  return {html: (ex.prompt ? `<p class="exmp">${esc(ex.prompt)}</p>` : '') + (ex.tip ? `<p class="tip">${esc(ex.tip)}</p>` : '') +
+  return {html: (ex.prompt ? `<p class="exmp">${esc(ex.prompt)}</p>` : '') + (ex.tip ? `<p class="tip">${esc(ex.tip)}</p>` : '') + readingHTML(ex.reading) +
     ex.bank.map(w => `<div class="it cat"><div class="ln"><span class="w">${esc(w)}</span><span class="ich">${labels.map(l => `<button type="button" class="opt" data-ok="${ex.categories.find(c => c.label === l).answers.includes(w) ? 1 : 0}">${esc(l)}</button>`).join('')}</span></div></div>`).join(''),
     check(root){ const o = {score: 0, total: 0, wrong: []}; markChoices(root, o); return o; }};
 };
@@ -747,7 +830,7 @@ R.picture_match = ex => {
     check(root){ const o = {score: 0, total: 0, wrong: []}; $$('select.pick', root).forEach(s => { o.total++; const ok = s.value === s.dataset.want; s.classList.add(ok ? 'ok' : 'no'); if (ok) o.score++; else o.wrong.push({given: s.value, want: s.dataset.want, tag: 'other', el: s}); }); return o; }};
 };
 R.choice = ex => ({
-  html: (ex.tip ? `<p class="tip">${esc(ex.tip)}</p>` : '') + exampleHTML(ex.example) + ex.items.map(it => `<div class="it"><span class="n">${esc(it.n)}</span><div class="ln">${sayBtn(it.say)}${it.prompt ? `<span class="w">${esc(it.prompt)}</span>` : ''}<span class="ich">${it.options.map(op => `<button type="button" class="opt" data-ok="${op === it.answer ? 1 : 0}">${esc(op)}</button>`).join('')}</span></div></div>`).join(''),
+  html: (ex.tip ? `<p class="tip">${esc(ex.tip)}</p>` : '') + exampleHTML(ex.example) + ex.items.map(it => `<div class="it"><span class="n">${esc(it.n)}</span><div class="ln">${it.track ? `<button type="button" class="ib" data-act="playone" data-t="${esc(it.track)}" aria-label="Play">▶</button>` : ''}${sayBtn(it.say)}${it.prompt ? `<span class="w">${esc(it.prompt)}</span>` : ''}<span class="ich">${it.options.map(op => `<button type="button" class="opt" data-ok="${op === it.answer ? 1 : 0}">${esc(op)}</button>`).join('')}</span></div></div>`).join(''),
   check(root){ const o = {score: 0, total: 0, wrong: []}; markChoices(root, o); return o; }
 });
 R.multi_choice = ex => ({
@@ -759,7 +842,7 @@ R.table = ex => {
   const fmt = fmtOf(ex);
   const reading = Array.isArray(ex.reading) ? `<div class="read">${ex.reading.map(p => `<p>${esc(p)}</p>`).join('')}</div>` : '';
   return {html: reading + bankHTML(ex.bank) + `<div class="tbl-wrap" data-lenis-prevent><table class="tbl"><thead><tr>${ex.columns.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${ex.rows.map(r => `<tr>${r.map((c, i) => i === 0 ? `<th>${gaps(c)}</th>` : `<td>${gaps(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` + (ex.tip ? `<p class="tip">${esc(ex.tip)}</p>` : ''),
-    check(root){ const o = {score: 0, total: 0, wrong: []}; $$('input.gap', root).forEach(i => markGap(i, /,/.test(i.dataset.want) ? 'list' : fmt, o)); return o; }};
+    check(root){ const o = {score: 0, total: 0, wrong: []}; $$('input.gap', root).forEach(i => markGap(i, /,/.test(i.dataset.want) ? 'list' : fmt, o)); markChoices(root, o); return o; }};
 };
 R.sentence_builder = ex => ({
   html: (ex.note ? `<p class="hint">${esc(ex.note)}</p>` : '') + ex.items.map(it => `<div class="it sb${it.example ? ' exm' : ''}"><span class="n">${it.n}</span><div><div class="bank">${it.tiles.map(t => `<button type="button" class="chip" data-w="${esc(t)}">${esc(t)}</button>`).join('')}</div>
@@ -781,8 +864,14 @@ R.open_speaking = ex => ({
     (ex.phrases ? `<div class="phr">${ex.phrases.map(p => `<span>${esc(p)}</span>`).join('')}</div>` : '') +
     (ex.model ? `<details class="model"><summary>Show model answer</summary>${ex.model.map(m => `<p>${esc(m)}</p>`).join('')}</details>` : '') +
     (ex.solo ? `<p class="hint">${esc(ex.solo)}</p>` : '') + (ex.tip ? `<p class="tip">${esc(ex.tip)}</p>` : '') +
-    (ex.dice ? `<div class="dice"><button type="button" class="btn" data-act="dice">🎲 Roll twice</button><p class="dice-out" aria-live="polite"></p></div>` : '') + recBox(),
+    (ex.dice ? `<div class="dice"><button type="button" class="btn" data-act="dice">🎲 Roll twice</button><p class="dice-out" aria-live="polite"></p></div>` : '') +
+    (ex.draw ? `<div class="dice"><button type="button" class="btn" data-act="draw">🎴 ${esc(ex.draw.label || 'Draw a card')}</button><p class="draw-out" aria-live="polite"></p></div>` : '') + recBox(),
   wire(root){
+    if (ex.draw) root.addEventListener('click', e => {
+      if (!e.target.closest('[data-act="draw"]')) return;
+      const q = ex.draw.items[Math.floor(Math.random() * ex.draw.items.length)];
+      $('.draw-out', root).innerHTML = `<b>${esc(q)}</b> ${sayBtn(q)}`; tts(q);
+    });
     if (!ex.dice) return;
     root.addEventListener('click', e => {
       if (!e.target.closest('[data-act="dice"]')) return;
@@ -820,7 +909,7 @@ function exercisePlayer(ex, host, onDone){
   const segs = (ex.tracks || []).map(id => ({id, seg: Player.resolve(ex.book, id, ex.substitute)})).filter(s => s.seg);
   const book = ex.book === 'KB' ? 'Kursbuch' : 'Übungsbuch';
   host.innerHTML = `<article class="ex" data-lenis-prevent>
-    <header class="exh"><div class="crumb">${book}, chapter ${ex.kapitel}, exercise ${esc(ex.aufgabe)}${ex.printed_page ? `, page ${ex.printed_page}` : ''}</div>
+    <header class="exh"><div class="crumb">${book}, ${ex.plattform ? 'Plattform ' + ex.plattform : 'chapter ' + ex.kapitel}, exercise ${esc(ex.aufgabe)}${ex.printed_page ? `, page ${ex.printed_page}` : ''}</div>
     <h2>${esc(ex.instructions)}</h2>${ex.instructions_en ? `<p class="ins-en">${esc(ex.instructions_en)}</p>` : ''}
     <div class="tools">${segs.length ? `<button type="button" class="btn play" data-act="play">▶ Listen${segs.length > 1 ? ` (${segs.length})` : ''}</button><button type="button" class="btn gh" data-act="rate">${Player.rate === 1 ? '1×' : '0.75×'}</button>` : ''}
     ${ex.tracks && ex.tracks.length && !segs.length ? '<span class="warn">Audio for this exercise is missing from the Drive</span>' : ''}${ex.substitute && segs.length ? '<span class="note">Audio from the Kursbuch (same content)</span>' : ''}
@@ -835,6 +924,7 @@ function exercisePlayer(ex, host, onDone){
     const b = e.target.closest('[data-act]'); if (!b) return;
     const act = b.dataset.act;
     if (act === 'play'){ let i = 0; const next = () => { if (i >= segs.length) return; const s = segs[i++]; Player.play(s.seg); Player.a.onended = null; const iv = setInterval(() => { if (Player.a.paused){ clearInterval(iv); setTimeout(next, 600); } }, 300); }; next(); }
+    if (act === 'playone'){ const sg = Player.resolve(ex.book, b.dataset.t, ex.substitute); if (sg) Player.play(sg); }
     if (act === 'rate'){ Player.rate = Player.rate === 1 ? 0.75 : 1; b.textContent = Player.rate === 1 ? '1×' : '0.75×'; Player.a.playbackRate = Player.rate; }
     if (act === 'page') App.showPage(ex.book, ex.page);
     if (act === 'film') App.showFilm(b.dataset.s);
@@ -871,7 +961,7 @@ function exercisePlayer(ex, host, onDone){
 const ART = {der: 'der', die: 'die', das: 'das'};
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const exOf = k => DATA.exercises.filter(e => e.kapitel === k);
-const isOpen = e => /^open_|listen_repeat|partner/.test(e.type);
+const isOpen = e => /^open_|listen_repeat|partner|_game/.test(e.type);
 const doneEx = id => !!Prog.data.ex[id];
 const pctK = k => { const ex = exOf(k); return ex.length ? ex.filter(e => doneEx(e.id)).length / ex.length : 0; };
 const trackKey = t => t.book + ':' + t.id;
@@ -879,7 +969,9 @@ const trackKey = t => t.book + ':' + t.id;
 const stressed = (w, st) => { if (!st || !st.length) return esc(w); const m = new Map(st); let out = '', n = 0;
   for (const ch of w){ if (ch === '|'){ out += '<span class="sep">|</span>'; continue; } const k = m.get(n++); out += k ? `<span class="st-${k[0]}">${esc(ch)}</span>` : esc(ch); } return out; };
 const vocabWord = v => (v.article ? `<span class="art art-${v.article.replace('/', '')}">${v.article}</span> ` : '') + stressed(v.lemma, v.stress);
-const exOrder = k => { const kb = exOf(k).filter(e => e.book === 'KB'), ab = exOf(k).filter(e => e.book === 'AB'), out = []; let i = 0, j = 0; while (i < kb.length || j < ab.length){ out.push(...kb.slice(i, i + 2)); i += 2; out.push(...ab.slice(j, j + 3)); j += 3; } return out; };
+const exOrder = k => { const out = [];   // KB and AB mixed 2:3; the Plattform (review + exam training) comes after the chapter
+  for (const pl of [false, true]){ const kb = exOf(k).filter(e => e.book === 'KB' && !!e.plattform === pl), ab = exOf(k).filter(e => e.book === 'AB' && !!e.plattform === pl); let i = 0, j = 0; while (i < kb.length || j < ab.length){ out.push(...kb.slice(i, i + 2)); i += 2; out.push(...ab.slice(j, j + 3)); j += 3; } }
+  return out; };
 
 /* plural from the word-list notation: -n, -e, ¨e, ¨er, -s, -nen, - , or a full form */
 function pluralOf(v){
@@ -1059,9 +1151,12 @@ function vKapitel(m, k, tab = 'uebungen'){
   m.onclick = e => { const b = e.target.closest('[data-setkap]'); if (b){ Prog.data.kap = +b.dataset.setkap; Prog.save(); App.render(); } const g = e.target.closest('[data-blockdone]'); if (g){ blockDone(g.dataset.blockdone); App.block = null; } const f = e.target.closest('[data-film]'); if (f){ e.preventDefault(); App.showFilm(f.dataset.film); } };
   const T = $('#tab');
   if (tab === 'uebungen'){
-    const list = book => exOf(k).filter(e => e.book === book).map(e => { const r = Prog.data.ex[e.id]; const sc = r && r.best ? `${r.best[0]}/${r.best[1]}` : '';
+    const list = (book, pl) => exOf(k).filter(e => e.book === book && !!e.plattform === !!pl).map(e => { const r = Prog.data.ex[e.id]; const sc = r && r.best ? `${r.best[0]}/${r.best[1]}` : '';
       return `<li class="${r ? 'done' : ''}"><a href="#ex/${e.id}"><span class="au">${esc(e.aufgabe)}</span><span class="ins"><span class="de">${esc(e.instructions)}</span>${e.instructions_en ? `<small>${esc(e.instructions_en)}</small>` : ''}</span><span class="ty">${isOpen(e) ? 'self-check' : sc}</span></a></li>`; }).join('');
-    T.innerHTML = exOf(k).length ? `<h3>Kursbuch <small>coursebook</small></h3><ul class="exl">${list('KB')}</ul><h3>Übungsbuch <small>workbook</small></h3><ul class="exl">${list('AB')}</ul>` : '<p class="hint">The exercises for this chapter are being prepared. Words and listening are ready.</p>';
+    const pl = exOf(k).find(e => e.plattform);
+    T.innerHTML = exOf(k).length ? `<h3>Kursbuch <small>coursebook</small></h3><ul class="exl">${list('KB')}</ul><h3>Übungsbuch <small>workbook</small></h3><ul class="exl">${list('AB')}</ul>` +
+      (pl ? `<h3>Plattform ${pl.plattform} <small>review of chapters ${pl.kapitel - 2}–${pl.kapitel} and Goethe A1 exam training</small></h3><p class="hint">Do this after the chapter. The Übungsbuch part is a real exam-style listening test.</p><h4>Kursbuch</h4><ul class="exl">${list('KB', 1)}</ul><h4>Übungsbuch: Prüfungstraining</h4><ul class="exl">${list('AB', 1)}</ul>` : '')
+      : '<p class="hint">The exercises for this chapter are being prepared. Words and listening are ready.</p>';
   }
   if (tab === 'woerter'){
     const V = DATA.vocab.filter(v => v.kapitel === k && !v.extra), topics = [...new Set(V.map(v => v.topic))];
