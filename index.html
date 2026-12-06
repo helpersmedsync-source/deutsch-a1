@@ -276,6 +276,17 @@ dialog.film{width:min(96vw,900px);padding:1rem}dialog.film h2{margin:.2rem 3rem 
 /* letter game */
 .lgl{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.4rem}.lgl li{padding:.25rem .6rem;border-radius:8px;background:var(--paper)}
 .lgl li.y{background:#E3F2E7}.lgl li.n{background:#fbe9e8}.lgw{min-width:14rem}
+
+/* memory game */
+.mem{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:.5rem;margin:.6rem 0}
+.memc{min-height:4.4rem;border:1.5px solid var(--line);border-radius:10px;background:var(--ink);color:transparent;font:600 1rem/1.2 var(--f-text);cursor:pointer;padding:.4rem;transition:background .2s}
+.memc span{visibility:hidden}
+.memc.up{background:var(--card);color:var(--ink)}
+.memc.up span{visibility:visible}
+.memc.got{background:#e3f1e6;border-color:var(--ok);color:var(--ink)}
+.memc:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.memn{color:var(--ink2);font-size:.9rem}
+@media (prefers-reduced-motion:reduce){.memc{transition:none}}
 </style>
 </head><body>
 <div id="app"></div>
@@ -322,7 +333,7 @@ ts-fsrs/dist/index.mjs:
 'use strict';
 let DATA = null;
 const FB = {"apiKey":"AIzaSyDV_DBWgICkiSgg_vLsa_QqpRRkSRx_GRo","authDomain":"deutsch-fb68a.firebaseapp.com","projectId":"deutsch-fb68a","storageBucket":"deutsch-fb68a.firebasestorage.app","messagingSenderId":"860383033303","appId":"1:860383033303:web:47ca4e8be8bd1b551b7d92"}
-, ENC = {"salt": "lPPmeko4l2yZGc9Vwjwdpg==", "iter": 310000, "v": "065299314a"};   // ENC set = content and media are encrypted (published build)
+, ENC = {"salt": "lPPmeko4l2yZGc9Vwjwdpg==", "iter": 310000, "v": "4727e73f62"};   // ENC set = content and media are encrypted (published build)
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const DAYMS = 86400000;
@@ -830,7 +841,7 @@ R.picture_match = ex => {
     check(root){ const o = {score: 0, total: 0, wrong: []}; $$('select.pick', root).forEach(s => { o.total++; const ok = s.value === s.dataset.want; s.classList.add(ok ? 'ok' : 'no'); if (ok) o.score++; else o.wrong.push({given: s.value, want: s.dataset.want, tag: 'other', el: s}); }); return o; }};
 };
 R.choice = ex => ({
-  html: (ex.tip ? `<p class="tip">${esc(ex.tip)}</p>` : '') + exampleHTML(ex.example) + ex.items.map(it => `<div class="it"><span class="n">${esc(it.n)}</span><div class="ln">${it.track ? `<button type="button" class="ib" data-act="playone" data-t="${esc(it.track)}" aria-label="Play">▶</button>` : ''}${sayBtn(it.say)}${it.prompt ? `<span class="w">${esc(it.prompt)}</span>` : ''}<span class="ich">${it.options.map(op => `<button type="button" class="opt" data-ok="${op === it.answer ? 1 : 0}">${esc(op)}</button>`).join('')}</span></div></div>`).join(''),
+  html: readingHTML(ex.reading) + (ex.tip ? `<p class="tip">${esc(ex.tip)}</p>` : '') + exampleHTML(ex.example) + ex.items.map(it => `<div class="it"><span class="n">${esc(it.n)}</span><div class="ln">${it.track ? `<button type="button" class="ib" data-act="playone" data-t="${esc(it.track)}" aria-label="Play">▶</button>` : ''}${sayBtn(it.say)}${it.prompt ? `<span class="w">${esc(it.prompt)}</span>` : ''}<span class="ich">${it.options.map(op => `<button type="button" class="opt" data-ok="${op === it.answer ? 1 : 0}">${esc(op)}</button>`).join('')}</span></div></div>`).join(''),
   check(root){ const o = {score: 0, total: 0, wrong: []}; markChoices(root, o); return o; }
 });
 R.multi_choice = ex => ({
@@ -876,7 +887,7 @@ R.open_speaking = ex => ({
     root.addEventListener('click', e => {
       if (!e.target.closest('[data-act="dice"]')) return;
       const a = 1 + Math.floor(Math.random() * 6), b = 1 + Math.floor(Math.random() * 6);
-      $('.dice-out', root).innerHTML = `<b>${'⚀⚁⚂⚃⚄⚅'[a - 1]} Start: ${esc(ex.dice.start[a - 1])}</b> &nbsp; <b>${'⚀⚁⚂⚃⚄⚅'[b - 1]} Ziel: ${esc(ex.dice.ziel[b - 1])}</b>`;
+      $('.dice-out', root).innerHTML = `<b>${'⚀⚁⚂⚃⚄⚅'[a - 1]} ${esc((ex.dice.labels || ['Start'])[0])}: ${esc(ex.dice.start[a - 1])}</b> &nbsp; <b>${'⚀⚁⚂⚃⚄⚅'[b - 1]} ${esc((ex.dice.labels || [0, 'Ziel'])[1])}: ${esc(ex.dice.ziel[b - 1])}</b>`;
     });
   },
   selfrated: true
@@ -896,11 +907,39 @@ R.open_writing = ex => {
     }};
 };
 R.partner_infogap = ex => {
-  const miss = Object.entries(ex.card_b);
-  return {html: `<p class="hint">Solo version: you hold card A. Ask out loud for each missing number (${esc(ex.phrases[0])}), tap the speaker to hear the answer, and write it down.</p>
-    <div class="cards2"><div class="card-a"><h4>A Telefonnummern</h4>${Object.entries(ex.card_a).map(([k, v]) => `<p>${esc(k)}: <b>${esc(v)}</b></p>`).join('')}</div>
-    <div class="card-a">${miss.map(([k, v]) => `<p>${esc(k)}: <button type="button" class="ib say" data-say="Die Nummer ist ${esc(v.replace(/[–-]/g, ' '))}" aria-label="Antwort hören">🔊</button><input class="gap" data-want="${esc(v)}" size="16" inputmode="tel"></p>`).join('')}</div></div>`,
-    check(root){ const o = {score: 0, total: 0, wrong: []}; $$('input.gap', root).forEach(i => markGap(i, 'digits', o)); return o; }};
+  const miss = Object.entries(ex.card_b), fmt = ex.answer_format || 'digits';
+  const say = (k, v) => ex.say_b && ex.say_b[k] ? ex.say_b[k] : `Die Nummer ist ${v.replace(/[–-]/g, ' ')}`;
+  const hint = ex.hint || `Solo version: you hold card A. Ask out loud for each missing number (${ex.phrases[0]}), tap the speaker to hear the answer, and write it down.`;
+  return {html: `<p class="hint">${esc(hint)}</p>
+    <div class="cards2"><div class="card-a"><h4>${esc(ex.title || 'A Telefonnummern')}</h4>${Object.entries(ex.card_a).map(([k, v]) => `<p>${esc(k)}: <b>${esc(v)}</b></p>`).join('')}</div>
+    <div class="card-a">${miss.map(([k, v]) => `<p>${esc(k)}: <button type="button" class="ib say" data-say="${esc(say(k, v))}" aria-label="Antwort hören">🔊</button><input class="gap" data-want="${esc(v)}" size="12" inputmode="${esc(ex.inputmode || 'tel')}"></p>`).join('')}</div></div>`,
+    check(root){ const o = {score: 0, total: 0, wrong: []}; $$('input.gap', root).forEach(i => markGap(i, fmt, o)); return o; }};
+};
+/* memory: pairs of cards face down; two cards of one pair stay open */
+R.memory = ex => {
+  const cards = ex.pairs.flatMap((p, i) => p.map(t => ({t, i})));
+  for (let k = cards.length - 1; k > 0; k--){ const j = Math.floor(Math.random() * (k + 1)); [cards[k], cards[j]] = [cards[j], cards[k]]; }
+  return {html: (ex.tip ? `<p class="tip">${esc(ex.tip)}</p>` : '') + `<p class="hint">Tap two cards. A pair stays open and you hear it.</p>
+    <div class="mem">${cards.map(c => `<button type="button" class="memc" data-p="${c.i}" data-t="${esc(c.t)}" aria-label="Card"><span>${esc(c.t)}</span></button>`).join('')}</div>
+    <p class="memn" aria-live="polite">0 / ${ex.pairs.length} pairs · 0 tries</p>`,
+  wire(root){
+    let open = [], tries = 0; const found = new Set(); root._memFound = found;
+    root.addEventListener('click', e => {
+      const b = e.target.closest('.memc'); if (!b || b.closest('.done') || b.classList.contains('up') || open.length === 2) return;
+      b.classList.add('up'); open.push(b);
+      if (open.length < 2) return;
+      tries++;
+      const [a, c] = open;
+      if (a.dataset.p === c.dataset.p){ a.classList.add('got'); c.classList.add('got'); found.add(a.dataset.p); open = []; tts(a.dataset.t + ' – ' + c.dataset.t); }
+      else setTimeout(() => { a.classList.remove('up'); c.classList.remove('up'); open = []; }, 1100);
+      $('.memn', root).textContent = `${found.size} / ${ex.pairs.length} pairs · ${tries} tries`;
+    });
+  },
+  check(root){
+    const o = {score: 0, total: 0, wrong: []}, found = root._memFound || new Set();
+    ex.pairs.forEach((p, i) => { o.total++; if (found.has(String(i))) o.score++; else o.wrong.push({given: '', want: p.join(' – '), tag: 'other', el: null}); });
+    return o;
+  }};
 };
 
 /* the player around a renderer: header, audio, page image, check, feedback */
