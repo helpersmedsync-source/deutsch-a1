@@ -250,6 +250,18 @@ dialog.film{width:min(96vw,900px);padding:1rem}dialog.film h2{margin:.2rem 3rem 
 .forms{list-style:none;padding:0;margin:.4rem 0 .8rem}.forms li{display:grid;grid-template-columns:6.5rem auto 1fr auto;align-items:center;gap:.5rem;padding:.45rem 0;border-top:1px solid var(--soft);font-size:1.25rem}.forms .lab{font:600 1rem var(--f-display);color:var(--ink2)}
 .linkish{border:0;background:none;color:var(--der);text-decoration:underline;font:inherit;cursor:pointer;padding:0}
 .forms li{text-align:left}.forms li b{justify-self:start}
+/* word search */
+.ws{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:3px;max-width:34rem;margin:.6rem 0;touch-action:manipulation}
+.wsc{aspect-ratio:1;min-width:0;border:1.5px solid var(--line);background:var(--card);border-radius:6px;font:700 clamp(.85rem,2.6vw,1.15rem)/1 var(--f-text);color:var(--ink);cursor:pointer;padding:0}
+.wsc.s{outline:3px solid var(--ink);outline-offset:-1px}
+.wsc.x{border-color:var(--no);background:#fbe9e8}
+.wsc.f.ws0,.wst.ws0 b,.chip.ws0{background:var(--gold);border-color:#c79c00}
+.wsc.f.ws1,.wst.ws1 b,.chip.ws1{background:#BFD3F6;border-color:var(--der)}
+.wstally{display:flex;gap:1rem;flex-wrap:wrap;font-size:.95rem}.wst b{padding:0 .35rem;border-radius:4px}
+.wsfound{display:flex;flex-wrap:wrap;gap:.35rem}
+/* dice */
+.dice{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin:.6rem 0}.dice-out{margin:0;font-size:1.05rem}.dice-out b{white-space:nowrap}
+.lr .chip.say{font-weight:700}
 </style>
 </head><body>
 <div id="app"></div>
@@ -296,7 +308,7 @@ ts-fsrs/dist/index.mjs:
 'use strict';
 let DATA = null;
 const FB = {"apiKey":"AIzaSyDV_DBWgICkiSgg_vLsa_QqpRRkSRx_GRo","authDomain":"deutsch-fb68a.firebaseapp.com","projectId":"deutsch-fb68a","storageBucket":"deutsch-fb68a.firebasestorage.app","messagingSenderId":"860383033303","appId":"1:860383033303:web:47ca4e8be8bd1b551b7d92"}
-, ENC = {"salt": "lPPmeko4l2yZGc9Vwjwdpg==", "iter": 310000, "v": "ee0bdc49fc"};   // ENC set = content and media are encrypted (published build)
+, ENC = {"salt": "lPPmeko4l2yZGc9Vwjwdpg==", "iter": 310000, "v": "34ec0dc81c"};   // ENC set = content and media are encrypted (published build)
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const DAYMS = 86400000;
@@ -608,6 +620,8 @@ function gaps(text){
 }
 const lineHTML = l => `<div class="ln">${l.speaker ? `<span class="spk" aria-hidden="true">${SPK[l.speaker] || '·'}</span>` : '<span class="spk"></span>'}<span>${gaps(l.text)}</span></div>`;
 const bankHTML = b => b && b.length ? `<div class="bank" aria-label="Wörter">${b.map(w => `<button type="button" class="chip" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>` : '';
+const sayBtn = w => w ? `<button type="button" class="ib say" data-say="${esc(w)}" aria-label="Listen">🔊</button>` : '';
+const readingHTML = r => !r ? '' : Array.isArray(r) ? `<div class="read">${r.map(p => `<p>${esc(p)}</p>`).join('')}</div>` : `<blockquote class="read">${esc(r)}</blockquote>`;
 const exampleHTML = e => !e ? '' : typeof e === 'string' ? `<p class="exmp"><b>Example:</b> ${esc(e)}</p>` : `<p class="exmp"><b>Example:</b> ${esc(e.n)} → ${esc(e.answer)}</p>`;
 
 /* mark one text input against its wanted answer */
@@ -619,8 +633,8 @@ function markGap(inp, fmt, out){
 function markChoices(root, out){
   $$('.ich', root).forEach(g => {
     const sel = $('.opt.sel', g), right = $('.opt[data-ok="1"]', g);
-    out.total++; right.classList.add('right');
-    if (sel && sel === right){ out.score++; sel.classList.add('ok'); }
+    out.total++; $$('.opt[data-ok="1"]', g).forEach(x => x.classList.add('right'));
+    if (sel && sel.dataset.ok === '1'){ out.score++; sel.classList.add('ok'); }
     else { if (sel) sel.classList.add('no'); out.wrong.push({given: sel ? sel.textContent : '', want: right.textContent, tag: 'other', el: g}); }
   });
 }
@@ -628,6 +642,7 @@ function wireCommon(root){
   let last = null;
   root.addEventListener('focusin', e => { if (e.target.matches('input.gap, input.free, textarea')) last = e.target; });
   root.addEventListener('click', e => {
+    const s = e.target.closest('.say'); if (s){ tts(s.dataset.say); return; }
     const o = e.target.closest('.opt');
     if (o && !o.closest('.done')){ $$('.opt', o.parentNode).forEach(x => x.classList.remove('sel')); o.classList.add('sel'); }
     const c = e.target.closest('.chip[data-w]');
@@ -639,20 +654,67 @@ function wireCommon(root){
 }
 
 const R = {};
+/* word search: tap the first and the last letter of a word */
+R.word_search = ex => {
+  const G = ex.grid.map(r => [...r]);
+  const cats = ex.categories || [];
+  const catOf = w => Math.max(0, cats.indexOf(w.cat));
+  const cell = (r, c) => `<button type="button" class="wsc" data-r="${r}" data-c="${c}">${esc(G[r][c])}</button>`;
+  const tally = () => cats.map((c, i) => `<span class="wst ws${i}">${esc(c)}: <b data-cat="${i}">0</b> / ${ex.words.filter(w => catOf(w) === i).length}</span>`).join('');
+  return {html: (ex.tip ? `<p class="tip">${esc(ex.tip)}</p>` : '') + `<p class="hint">Tap the first letter of a word, then its last letter. Words go across → or down ↓.</p>
+    <div class="ws" style="--cols:${G[0].length}" data-lenis-prevent>${G.map((row, r) => row.map((_, c) => cell(r, c)).join('')).join('')}</div>
+    <p class="wstally">${tally()}</p><p class="wsfound" aria-live="polite"></p>`,
+  wire(root){
+    let start = null;
+    const found = new Set();
+    const at = (r, c) => $(`.wsc[data-r="${r}"][data-c="${c}"]`, root);
+    const mark = w => {
+      const [r0, c0, r1, c1] = w.pos; const n = Math.max(r1 - r0, c1 - c0);
+      for (let i = 0; i <= n; i++) at(r0 + (r1 > r0 ? i : 0), c0 + (c1 > c0 ? i : 0)).classList.add('f', 'ws' + catOf(w));
+      found.add(w.w);
+      cats.forEach((_, i) => { const b = $(`[data-cat="${i}"]`, root); if (b) b.textContent = ex.words.filter(x => catOf(x) === i && found.has(x.w)).length; });
+      $('.wsfound', root).innerHTML = ex.words.filter(x => found.has(x.w)).map(x => `<span class="chip ok ws${catOf(x)}">${esc(x.say || x.w)}</span>`).join(' ');
+    };
+    ex.words.forEach(w => { w.pos = w.pos || locate(w.w); if (w.given && w.pos) mark(w); });
+    function locate(word){
+      const W = [...word.toUpperCase()];
+      for (let r = 0; r < G.length; r++) for (let c = 0; c < G[r].length; c++)
+        for (const [dr, dc] of [[0, 1], [1, 0]]) if (W.every((ch, i) => (G[r + dr * i] || [])[c + dc * i] === ch)) return [r, c, r + dr * (W.length - 1), c + dc * (W.length - 1)];
+      return null;
+    }
+    root._wsFound = found;
+    root.addEventListener('click', e => {
+      const b = e.target.closest('.wsc'); if (!b || b.closest('.done')) return;
+      const r = +b.dataset.r, c = +b.dataset.c;
+      if (!start){ start = [r, c]; b.classList.add('s'); return; }
+      at(...start).classList.remove('s');
+      const [r0, c0] = start; start = null;
+      const key = (a, b2, c2, d) => [a, b2, c2, d].join(',');
+      const hit = ex.words.find(w => w.pos && !found.has(w.w) && (key(...w.pos) === key(r0, c0, r, c) || key(...w.pos) === key(r, c, r0, c0)));
+      if (hit){ mark(hit); tts(hit.say || hit.w.charAt(0) + hit.w.slice(1).toLowerCase()); }
+      else { b.classList.add('x'); setTimeout(() => b.classList.remove('x'), 500); }
+    });
+  },
+  check(root){
+    const o = {score: 0, total: 0, wrong: []}, found = root._wsFound || new Set();
+    ex.words.filter(w => !w.given).forEach(w => { o.total++; if (found.has(w.w)) o.score++; else o.wrong.push({given: '', want: w.w, tag: 'other', el: null}); });
+    return o;
+  }};
+};
 R.gap_fill = ex => {
   const fmt = fmtOf(ex);
-  const html = bankHTML(ex.bank) + exampleHTML(ex.example) + (ex.levels ? `<details class="lvl"><summary>Help (version A)</summary><p>${esc(ex.levels.A)}</p></details>` : '') +
-    ex.items.map(it => `<div class="it"><span class="n">${esc(it.n)}</span><div>${it.lines.map(lineHTML).join('')}</div></div>`).join('') + (ex.tip ? `<p class="tip">${esc(ex.tip)}</p>` : '');
-  return {html, check(root){ const o = {score: 0, total: 0, wrong: []}; $$('input.gap', root).forEach(i => markGap(i, fmt, o)); return o; }};
+  const html = readingHTML(ex.reading) + bankHTML(ex.bank) + exampleHTML(ex.example) + (ex.levels ? `<details class="lvl"><summary>Help (version A)</summary><p>${esc(ex.levels.A)}</p></details>` : '') +
+    ex.items.map(it => `<div class="it"><span class="n">${esc(it.n)}</span><div>${sayBtn(it.say)}${it.lines.map(lineHTML).join('')}</div></div>`).join('') + (ex.tip ? `<p class="tip">${esc(ex.tip)}</p>` : '');
+  return {html, check(root){ const o = {score: 0, total: 0, wrong: []}; $$('input.gap', root).forEach(i => markGap(i, fmt, o)); markChoices(root, o); return o; }};
 };
-R.inline_choice = ex => ({html: exampleHTML(ex.example) + ex.items.map(it => `<div class="it"><span class="n">${esc(it.n)}</span><div>${it.lines.map(lineHTML).join('')}</div></div>`).join(''),
+R.inline_choice = ex => ({html: exampleHTML(ex.example) + ex.items.map(it => `<div class="it"><span class="n">${esc(it.n)}</span><div>${it.lines.map(lineHTML).join('')}</div></div>`).join('') + (ex.tip ? `<p class="tip">${esc(ex.tip)}</p>` : ''),
   check(root){ const o = {score: 0, total: 0, wrong: []}; markChoices(root, o); return o; }});
 R.word_from_picture = ex => ({
   html: `<p class="hint">Look at the pictures on the page (Seite ansehen). The letters show one letter of each word.</p>` + ex.items.map(it => `<div class="it"><span class="n">${it.n}</span><div class="ln"><span class="art art-${it.article}">${it.article}</span><input class="gap" data-want="${esc(it.answer)}" placeholder="${esc(it.hint.replace(/_/g, '·'))}" size="${it.answer.length + 2}" autocapitalize="words" autocorrect="off" spellcheck="false"></div></div>`).join(''),
   check(root){ const o = {score: 0, total: 0, wrong: []}; $$('input.gap', root).forEach(i => markGap(i, '', o)); return o; }
 });
 R.ordering = ex => ({
-  html: `<p class="hint">Tap the lines in the right order. Tap again to undo.</p>` + ex.groups.map((g, gi) => `<div class="grp" data-g="${gi}"><h4>${esc(g.title || '')}</h4>${g.shown.map((s, i) => `<button type="button" class="ord${g.given === i ? ' fixed' : ''}" data-i="${i}" ${g.given === i ? 'data-pos="1"' : ''}><span class="pos">${g.given === i ? 1 : ''}</span>${esc(s)}</button>`).join('')}</div>`).join(''),
+  html: readingHTML(ex.reading) + `<p class="hint">Tap the lines in the right order. Tap again to undo.</p>` + ex.groups.map((g, gi) => `<div class="grp" data-g="${gi}"><h4>${esc(g.title || '')}</h4>${g.shown.map((s, i) => `<button type="button" class="ord${g.given === i ? ' fixed' : ''}" data-i="${i}" ${g.given === i ? 'data-pos="1"' : ''}><span class="pos">${g.given === i ? 1 : ''}</span>${esc(s)}</button>`).join('')}</div>`).join(''),
   wire(root){
     root.addEventListener('click', e => {
       const b = e.target.closest('.ord'); if (!b || b.classList.contains('fixed') || b.closest('.done')) return;
@@ -680,16 +742,16 @@ R.categorize = ex => {
 R.picture_match = ex => {
   const opts = ['', ...ex.bank];
   const label = it => ex.match_style === 'lettered' || ex.match_style === 'map' ? esc(it.n) : `Bild ${esc(it.n)}`;
-  return {html: (ex.reading ? `<blockquote class="read">${esc(ex.reading)}</blockquote>` : '') + exampleHTML(ex.example) + (ex.prompt ? `<p class="exmp">${esc(ex.prompt)}</p>` : '') +
+  return {html: readingHTML(ex.reading) + exampleHTML(ex.example) + (ex.prompt ? `<p class="exmp">${esc(ex.prompt)}</p>` : '') + (ex.tip ? `<p class="tip">${esc(ex.tip)}</p>` : '') +
     ex.items.map((it, i) => `<div class="it pm"><span class="n">${label(it)}</span><select class="pick" data-want="${esc(it.answer)}" aria-label="${label(it)}">${opts.map(o => `<option value="${esc(o)}">${o ? esc(o) : '—'}</option>`).join('')}</select></div>`).join(''),
     check(root){ const o = {score: 0, total: 0, wrong: []}; $$('select.pick', root).forEach(s => { o.total++; const ok = s.value === s.dataset.want; s.classList.add(ok ? 'ok' : 'no'); if (ok) o.score++; else o.wrong.push({given: s.value, want: s.dataset.want, tag: 'other', el: s}); }); return o; }};
 };
 R.choice = ex => ({
-  html: ex.items.map(it => `<div class="it"><span class="n">${esc(it.n)}</span><div class="ln">${it.prompt ? `<span class="w">${esc(it.prompt)}</span>` : ''}<span class="ich">${it.options.map(op => `<button type="button" class="opt" data-ok="${op === it.answer ? 1 : 0}">${esc(op)}</button>`).join('')}</span></div></div>`).join(''),
+  html: (ex.tip ? `<p class="tip">${esc(ex.tip)}</p>` : '') + exampleHTML(ex.example) + ex.items.map(it => `<div class="it"><span class="n">${esc(it.n)}</span><div class="ln">${sayBtn(it.say)}${it.prompt ? `<span class="w">${esc(it.prompt)}</span>` : ''}<span class="ich">${it.options.map(op => `<button type="button" class="opt" data-ok="${op === it.answer ? 1 : 0}">${esc(op)}</button>`).join('')}</span></div></div>`).join(''),
   check(root){ const o = {score: 0, total: 0, wrong: []}; markChoices(root, o); return o; }
 });
 R.multi_choice = ex => ({
-  html: `<p class="hint">Tap every correct answer.</p><div class="bank">${ex.options.map(op => `<button type="button" class="chip tog" data-ok="${ex.answers.includes(op) ? 1 : 0}">${esc(op)}</button>`).join('')}</div>`,
+  html: readingHTML(ex.reading) + (ex.tip ? `<p class="tip">${esc(ex.tip)}</p>` : '') + `<p class="hint">Tap every correct answer.</p><div class="bank">${ex.options.map(op => `<button type="button" class="chip tog" data-ok="${ex.answers.includes(op) ? 1 : 0}">${esc(op)}</button>`).join('')}</div>`,
   wire(root){ root.addEventListener('click', e => { const c = e.target.closest('.tog'); if (c && !c.closest('.done')) c.classList.toggle('sel'); }); },
   check(root){ const o = {score: 0, total: 0, wrong: []}; $$('.tog', root).forEach(c => { o.total++; const ok = c.classList.contains('sel') === (c.dataset.ok === '1'); c.classList.add(ok ? 'ok' : 'no'); if (ok) o.score++; else o.wrong.push({given: c.classList.contains('sel') ? 'chosen' : 'not chosen', want: c.dataset.ok === '1' ? c.textContent + ' ✓' : c.textContent + ' ✗', tag: 'other', el: c}); }); return o; }
 });
@@ -710,7 +772,7 @@ R.reading_fill = ex => ({
   check(root){ const o = {score: 0, total: 0, wrong: []}; $$('input.gap', root).forEach(i => markGap(i, '', o)); return o; }
 });
 R.listen_repeat = ex => ({
-  html: `<p class="hint">Play the audio, read along out loud, then rate yourself.</p><div class="lr">${ex.items.map(i => `<span>${esc(i)}</span>`).join('')}</div>` + (ex.tip ? `<p class="tip">${esc(ex.tip)}</p>` : '') + recBox(),
+  html: (ex.tts ? `<p class="hint">Tap a word to hear it, say it out loud, then rate yourself.</p><div class="lr">${ex.items.map(i => `<button type="button" class="chip say" data-say="${esc(i)}">🔊 ${esc(i)}</button>`).join('')}</div>` : `<p class="hint">Play the audio, read along out loud, then rate yourself.</p><div class="lr">${ex.items.map(i => `<span>${esc(i)}</span>`).join('')}</div>`) + (ex.tip ? `<p class="tip">${esc(ex.tip)}</p>` : '') + recBox(),
   selfrated: true
 });
 function recBox(){ return `<div class="recbox"><button type="button" class="btn rec" data-act="rec">● Record</button><audio class="mine" controls hidden></audio>${ASR ? '<button type="button" class="btn gh" data-act="asr">Test my pronunciation</button><span class="asr-out"></span>' : ''}</div>`; }
@@ -718,7 +780,16 @@ R.open_speaking = ex => ({
   html: (ex.example ? exampleHTML(ex.example) : '') + (ex.prompts ? `<ul class="prm">${ex.prompts.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : '') +
     (ex.phrases ? `<div class="phr">${ex.phrases.map(p => `<span>${esc(p)}</span>`).join('')}</div>` : '') +
     (ex.model ? `<details class="model"><summary>Show model answer</summary>${ex.model.map(m => `<p>${esc(m)}</p>`).join('')}</details>` : '') +
-    (ex.solo ? `<p class="hint">${esc(ex.solo)}</p>` : '') + (ex.tip ? `<p class="tip">${esc(ex.tip)}</p>` : '') + recBox(),
+    (ex.solo ? `<p class="hint">${esc(ex.solo)}</p>` : '') + (ex.tip ? `<p class="tip">${esc(ex.tip)}</p>` : '') +
+    (ex.dice ? `<div class="dice"><button type="button" class="btn" data-act="dice">🎲 Roll twice</button><p class="dice-out" aria-live="polite"></p></div>` : '') + recBox(),
+  wire(root){
+    if (!ex.dice) return;
+    root.addEventListener('click', e => {
+      if (!e.target.closest('[data-act="dice"]')) return;
+      const a = 1 + Math.floor(Math.random() * 6), b = 1 + Math.floor(Math.random() * 6);
+      $('.dice-out', root).innerHTML = `<b>${'⚀⚁⚂⚃⚄⚅'[a - 1]} Start: ${esc(ex.dice.start[a - 1])}</b> &nbsp; <b>${'⚀⚁⚂⚃⚄⚅'[b - 1]} Ziel: ${esc(ex.dice.ziel[b - 1])}</b>`;
+    });
+  },
   selfrated: true
 });
 R.open_writing = ex => {
@@ -740,7 +811,6 @@ R.partner_infogap = ex => {
   return {html: `<p class="hint">Solo version: you hold card A. Ask out loud for each missing number (${esc(ex.phrases[0])}), tap the speaker to hear the answer, and write it down.</p>
     <div class="cards2"><div class="card-a"><h4>A Telefonnummern</h4>${Object.entries(ex.card_a).map(([k, v]) => `<p>${esc(k)}: <b>${esc(v)}</b></p>`).join('')}</div>
     <div class="card-a">${miss.map(([k, v]) => `<p>${esc(k)}: <button type="button" class="ib say" data-say="Die Nummer ist ${esc(v.replace(/[–-]/g, ' '))}" aria-label="Antwort hören">🔊</button><input class="gap" data-want="${esc(v)}" size="16" inputmode="tel"></p>`).join('')}</div></div>`,
-    wire(root){ root.addEventListener('click', e => { const b = e.target.closest('.say'); if (b) tts(b.dataset.say); }); },
     check(root){ const o = {score: 0, total: 0, wrong: []}; $$('input.gap', root).forEach(i => markGap(i, 'digits', o)); return o; }};
 };
 
