@@ -240,6 +240,7 @@ dialog.acct .small{font-size:.9rem;margin:.6rem 0 0}
 h2 small,h3 small{font:500 .6em var(--f-text);color:var(--ink2);margin-left:.3rem}
 .ln > .w + .ich{flex:1 1 18rem}
 .it.cat{grid-template-columns:1fr}.it.cat .w{min-width:9rem}
+dialog.film{width:min(96vw,900px);padding:1rem}dialog.film h2{margin:.2rem 3rem .6rem 0;font-size:1.6rem}dialog.film video{width:100%;border-radius:8px;background:#000;display:block}
 </style>
 </head><body>
 <div id="app"></div>
@@ -286,7 +287,7 @@ ts-fsrs/dist/index.mjs:
 'use strict';
 let DATA = null;
 const FB = {"apiKey":"AIzaSyDV_DBWgICkiSgg_vLsa_QqpRRkSRx_GRo","authDomain":"deutsch-fb68a.firebaseapp.com","projectId":"deutsch-fb68a","storageBucket":"deutsch-fb68a.firebasestorage.app","messagingSenderId":"860383033303","appId":"1:860383033303:web:47ca4e8be8bd1b551b7d92"}
-, ENC = {"salt": "lPPmeko4l2yZGc9Vwjwdpg==", "iter": 310000, "v": "7ac114f24b"};   // ENC set = content and media are encrypted (published build)
+, ENC = {"salt": "lPPmeko4l2yZGc9Vwjwdpg==", "iter": 310000, "v": "5650abcfdd"};   // ENC set = content and media are encrypted (published build)
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const DAYMS = 86400000;
@@ -306,6 +307,8 @@ if (DATA) setData(DATA);
 /* ---------- vault: Klett's content is published encrypted (AES-GCM, key from a passphrase via PBKDF2).
    The passphrase is entered once per device; the derived key is kept in this browser only. ---------- */
 const KEYSTORE = 'yousef.de-a1.key';
+const filmOf = n => (DATA && DATA.films || {})[n];
+const filmOK = e => !e.film || e.film.every(filmOf);   // an exercise with a film scene is usable once that scene is in the site
 const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const b64e = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
 const Vault = {
@@ -327,7 +330,7 @@ const Vault = {
   url(path){
     if (!ENC) return Promise.resolve(path);
     if (this.urls[path]) return Promise.resolve(this.urls[path]);
-    return this.pending[path] || (this.pending[path] = this.fetchOpen(path + '.bin').then(p => (this.urls[path] = URL.createObjectURL(new Blob([p], {type: path.endsWith('.mp3') ? 'audio/mpeg' : 'image/jpeg'})))));
+    return this.pending[path] || (this.pending[path] = this.fetchOpen(path + '.bin').then(p => (this.urls[path] = URL.createObjectURL(new Blob([p], {type: path.endsWith('.mp3') ? 'audio/mpeg' : path.endsWith('.mp4') ? 'video/mp4' : 'image/jpeg'})))));
   },
   ready(path){ return !ENC ? path : this.urls[path] || null; }
 };
@@ -735,7 +738,7 @@ function exercisePlayer(ex, host, onDone){
     <h2>${esc(ex.instructions)}</h2>${ex.instructions_en ? `<p class="ins-en">${esc(ex.instructions_en)}</p>` : ''}
     <div class="tools">${segs.length ? `<button type="button" class="btn play" data-act="play">▶ Listen${segs.length > 1 ? ` (${segs.length})` : ''}</button><button type="button" class="btn gh" data-act="rate">${Player.rate === 1 ? '1×' : '0.75×'}</button>` : ''}
     ${ex.tracks && ex.tracks.length && !segs.length ? '<span class="warn">Audio for this exercise is missing from the Drive</span>' : ''}${ex.substitute && segs.length ? '<span class="note">Audio from the Kursbuch (same content)</span>' : ''}
-    ${ex.film ? `<span class="note">Film: scene ${ex.film.join(', ')}</span>` : ''}
+    ${ex.film ? ex.film.map(n => filmOf(n) ? `<button type="button" class="btn" data-act="film" data-s="${n}">▶ Watch scene ${n}</button>` : `<span class="note">Film: scene ${n} (video not added yet)</span>`).join('') : ''}
     ${ex.page ? `<button type="button" class="btn gh" data-act="page">Show book page</button>` : ''}</div></header>
     <div class="exb">${r.html}</div>
     <footer class="exf"><button type="button" class="btn pri" data-act="check">${r.selfrated ? 'Done' : 'Check'}</button><div class="fb" role="status" aria-live="polite"></div></footer></article>`;
@@ -748,6 +751,7 @@ function exercisePlayer(ex, host, onDone){
     if (act === 'play'){ let i = 0; const next = () => { if (i >= segs.length) return; const s = segs[i++]; Player.play(s.seg); Player.a.onended = null; const iv = setInterval(() => { if (Player.a.paused){ clearInterval(iv); setTimeout(next, 600); } }, 300); }; next(); }
     if (act === 'rate'){ Player.rate = Player.rate === 1 ? 0.75 : 1; b.textContent = Player.rate === 1 ? '1×' : '0.75×'; Player.a.playbackRate = Player.rate; }
     if (act === 'page') App.showPage(ex.book, ex.page);
+    if (act === 'film') App.showFilm(b.dataset.s);
     if (act === 'rec'){
       if (b.classList.contains('on')){ Rec.stop(); return; }
       try { b.classList.add('on'); b.textContent = '■ Stop'; const url = await Rec.start(); const au = $('.mine', host); au.src = url; au.hidden = false; }
@@ -834,6 +838,15 @@ const App = {
       else if (k === 'reset'){ const m = $('#em', d).value; if (!m) return say('Type your email first, then tap "Forgot password?".'); Sync.reset(m).then(() => say('Check your email for a reset link.'), fail); }
     };
   },
+  showFilm(n){
+    const T = ((KAP[Prog.data.kap] || {}).film || []).concat(...Object.values(KAP).map(k => k.film || [])).find(f => f.scene === +n);
+    const d = document.createElement('dialog'); d.className = 'pg film';
+    d.innerHTML = `<button class="btn gh close" aria-label="Close">✕</button><h2>Szene ${esc(n)}${T ? ': ' + esc(T.title) : ''}</h2><video controls playsinline preload="metadata"></video><p class="hint">Die Netzwerk-WG. Watch once without stopping, then again and pause when you need to.</p>`;
+    document.body.append(d); d.showModal();
+    const v = $('video', d);
+    Vault.url(filmOf(n)).then(u => { v.src = u; }, () => { $('.hint', d).textContent = 'This scene could not be loaded.'; });
+    d.addEventListener('close', () => { v.pause(); d.remove(); }); d.onclick = e => { if (e.target === d || e.target.closest('.close')) d.close(); };
+  },
   showPage(book, page){
     const d = document.createElement('dialog'); d.className = 'pg';
     d.innerHTML = `<button class="btn gh close" aria-label="Close">✕</button><img alt="Book page">`;
@@ -862,8 +875,8 @@ function shell(cur){
 function planToday(){
   const k = Prog.data.kap, min = Prog.data.set.min || 60, n = Math.max(2, Math.round(min / 15));
   const due = dueCards().length, fresh = newCards(k).length;
-  const nextEx = exOrder(k).filter(e => !doneEx(e.id) && !isOpen(e) && !e.film);   // film exercises wait until the videos are in the site
-  const speak = exOrder(k).filter(e => !doneEx(e.id) && !e.film && (e.type === 'listen_repeat' || e.type === 'partner_infogap' || (e.type === 'open_speaking' && (e.phrases || e.model || e.prompts || e.tracks))));
+  const nextEx = exOrder(k).filter(e => !doneEx(e.id) && !isOpen(e) && filmOK(e));   // film exercises wait until their scene is in the site
+  const speak = exOrder(k).filter(e => !doneEx(e.id) && filmOK(e) && (e.type === 'listen_repeat' || e.type === 'partner_infogap' || (e.type === 'open_speaking' && (e.phrases || e.model || e.prompts || e.tracks))));
   const tracks = DATA.tracks.filter(t => t.kapitel === k && DATA.audio[trackKey(t)] && !Prog.data.tl[trackKey(t)]);
   const errs = Prog.data.err.length;
   const blocks = [];
@@ -901,7 +914,7 @@ function vToday(m){
   const d = Prog.data.days[dayNo()] || {m: 0, xp: 0}, st = streak(), k = Prog.data.kap;
   const plan = todayPlan(), min = Prog.data.set.min || 60, isDone = blockIsDone;
   const now = plan.findIndex(b => !isDone(b));
-  const kDone = exOrder(k).length && exOrder(k).every(e => doneEx(e.id) || isOpen(e) || e.film), nextK = AVAILABLE.find(x => x > k);
+  const kDone = exOrder(k).length && exOrder(k).every(e => doneEx(e.id) || isOpen(e) || !filmOK(e)), nextK = AVAILABLE.find(x => x > k);
   const row = (b, i) => { const dn = isDone(b), cls = dn ? 'done' : i === now ? 'now' : '';
     return `<li class="${cls}"><a href="${b.href}" data-block="${esc(b.key)}"${b.cont ? ' data-cont="1"' : ''}><span class="t">${i * 15}–${(i + 1) * 15}</span><span class="z"><b>${esc(b.title)}</b><small>${esc(b.sub)}</small></span><span class="s">${dn ? '✓ Done' : i === now ? 'Boarding' : 'Later'}</span></a></li>`; };
   m.innerHTML = `<section class="hero"><p class="date">${new Date().toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'})}</p>
@@ -954,7 +967,7 @@ function vKapitel(m, k, tab = 'uebungen'){
   const tabs = [['uebungen', 'Exercises'], ['woerter', 'Words'], ['hoeren', 'Listening'], ['grammatik', 'Grammar'], ['film', 'Film']];
   m.innerHTML = `<section class="khead"><span class="kn">${k}</span><div><h1>${esc(K.title || '')}</h1>${k === Prog.data.kap ? '<p class="hint">Your daily plan uses this chapter.</p>' : `<p><button class="btn" data-setkap="${k}">Study this chapter</button> <span class="hint">Moves your daily plan to chapter ${k}.</span></p>`}${K.objectives ? `<ul class="obj">${K.objectives.map((o, i) => `<li>${esc(o)}<small>${esc((K.objectives_en || [])[i] || '')}</small></li>`).join('')}</ul>` : ''}</div></section>
     <nav class="tabs">${tabs.map(([t, n]) => `<a href="#k/${k}/${t}" class="${tab === t ? 'on' : ''}">${n}</a>`).join('')}</nav><section id="tab"></section>`;
-  m.onclick = e => { const b = e.target.closest('[data-setkap]'); if (b){ Prog.data.kap = +b.dataset.setkap; Prog.save(); App.render(); } const g = e.target.closest('[data-blockdone]'); if (g){ blockDone(g.dataset.blockdone); App.block = null; } };
+  m.onclick = e => { const b = e.target.closest('[data-setkap]'); if (b){ Prog.data.kap = +b.dataset.setkap; Prog.save(); App.render(); } const g = e.target.closest('[data-blockdone]'); if (g){ blockDone(g.dataset.blockdone); App.block = null; } const f = e.target.closest('[data-film]'); if (f){ e.preventDefault(); App.showFilm(f.dataset.film); } };
   const T = $('#tab');
   if (tab === 'uebungen'){
     const list = book => exOf(k).filter(e => e.book === book).map(e => { const r = Prog.data.ex[e.id]; const sc = r && r.best ? `${r.best[0]}/${r.best[1]}` : '';
@@ -980,7 +993,7 @@ function vKapitel(m, k, tab = 'uebungen'){
     if (App.block === 'grammar') T.innerHTML += '<p class="go"><a class="btn pri" href="#today" data-blockdone="grammar">Done: back to today’s plan</a></p>';
   }
   if (tab === 'film'){
-    T.innerHTML = `<p class="hint">Die Netzwerk-WG (the flat share): the film scenes for this chapter. The video files still need copying from the Drive.</p><ul class="exl">${(K.film || []).map(f => `<li class="na"><a href="#k/${k}/film"><span class="au">${f.scene}</span><span class="ins">${esc(f.title)}</span></a></li>`).join('')}</ul>`;
+    T.innerHTML = `<p class="hint">Die Netzwerk-WG (the flat share): a short film for each chapter. Watch the scene, then do its exercises.</p><ul class="exl">${(K.film || []).map(f => `<li class="${filmOf(f.scene) ? '' : 'na'}"><a href="#k/${k}/film" ${filmOf(f.scene) ? `data-film="${f.scene}"` : ''}><span class="au">${f.scene}</span><span class="ins"><span class="de">${esc(f.title)}</span><small>${filmOf(f.scene) ? '▶ Watch' : 'Video not added yet'}</small></span></a></li>`).join('')}</ul>`;
   }
 }
 
@@ -993,7 +1006,7 @@ function vEx(m, id){
     const blk = App.block;
     if (blk && blk.startsWith('ex:') && App.cont){             // an exercise block: keep going until its 15 minutes are used
       const keys = new Set(((Prog.data.today || {}).blocks || []).map(b => b.key));
-      const more = seq.slice(i + 1).find(e => !doneEx(e.id) && !isOpen(e) && !e.film && !keys.has('ex:' + e.id));
+      const more = seq.slice(i + 1).find(e => !doneEx(e.id) && !isOpen(e) && filmOK(e) && !keys.has('ex:' + e.id));
       if (more && Date.now() - App.blockT < 12 * 60e3){ App.go('#ex/' + more.id); return; }
       blockDone(blk); App.block = null; App.go('#today'); return;
     }
