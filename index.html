@@ -243,7 +243,8 @@ ts-fsrs/dist/index.mjs:
    fallback wrapped in try/catch so a scheduler error can never lose a review. */
 'use strict';
 let DATA = null;
-const FB = null, ENC = {"salt": "lPPmeko4l2yZGc9Vwjwdpg==", "iter": 310000, "v": "91c637d2eb"};   // ENC set = content and media are encrypted (published build)
+const FB = {"apiKey":"AIzaSyAV6Q5_82Oc869dsnwwkEIVVT-wN6u31oc","authDomain":"t-helpers-interactive-books.firebaseapp.com","projectId":"t-helpers-interactive-books","storageBucket":"t-helpers-interactive-books.firebasestorage.app","messagingSenderId":"627098727569","appId":"1:627098727569:web:4fa660e0e4139a79747b30"}
+, ENC = {"salt": "lPPmeko4l2yZGc9Vwjwdpg==", "iter": 310000, "v": "91c637d2eb"};   // ENC set = content and media are encrypted (published build)
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const DAYMS = 86400000;
@@ -366,7 +367,7 @@ const isKnown = id => { const s = Prog.data.fc[id]; return s && s[3] >= 2 && s[1
 const dueCards = () => Object.keys(Prog.data.fc).filter(id => VOC[id] && isDue(id));
 const newCards = k => DATA.vocab.filter(v => v.kapitel === k && !Prog.data.fc[v.id]);
 
-/* ---------- cloud sync (optional): Google sign-in + one Firestore document, as in MedSync ---------- */
+/* ---------- cloud sync (optional): Google or email sign-in + one Firestore document (deutschA1/{uid}), as in MedSync ---------- */
 const Sync = {
   state: FB ? 'out' : 'off', user: null, _t: 0, _ref: null, _api: null,
   async init(){
@@ -378,7 +379,7 @@ const Sync = {
       U.onAuthStateChanged(auth, u => {
         this.user = u; this.state = u ? 'in' : 'out';
         if (u){
-          this._ref = F.doc(db, 'progress', u.uid);
+          this._ref = F.doc(db, 'deutschA1', u.uid);
           F.onSnapshot(this._ref, s => { if (s.exists() && Prog.merge(s.data()['de-a1'])) Prog.subs.forEach(f => f()); if (!s.exists()) this.push(1500); });
         }
         App.paintAcct();
@@ -770,7 +771,7 @@ const App = {
     }
     document.body.append(d); d.showModal();
     const say = t => { const f = $('.fbw', d); if (f) f.textContent = t; };
-    const fail = e => say({'auth/invalid-credential': 'Email or password is wrong.', 'auth/wrong-password': 'Email or password is wrong.', 'auth/user-not-found': 'No account with that email.', 'auth/too-many-requests': 'Too many tries. Wait a minute and try again.', 'auth/popup-closed-by-user': '', 'auth/network-request-failed': 'No internet connection.'}[e && e.code] ?? 'Sign-in did not work. Try again.');
+    const fail = e => say({'auth/invalid-credential': 'Email or password is wrong.', 'auth/wrong-password': 'Email or password is wrong.', 'auth/user-not-found': 'No account with that email.', 'auth/too-many-requests': 'Too many tries. Wait a minute and try again.', 'auth/popup-closed-by-user': '', 'auth/network-request-failed': 'No internet connection.', 'auth/operation-not-allowed': 'This sign-in method is not switched on yet. Ask Anas.', 'auth/unauthorized-domain': 'This site is not authorized for sign-in yet. Ask Anas.'}[e && e.code] ?? 'Sign-in did not work. Try again.');
     const ok = () => d.close();
     const ef = $('#ef', d);
     if (ef) ef.onsubmit = e => { e.preventDefault(); say('Einen Moment …'); Sync.email($('#em', d).value, $('#epw', d).value).then(ok, fail); };
