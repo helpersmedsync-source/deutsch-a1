@@ -243,7 +243,7 @@ ts-fsrs/dist/index.mjs:
    fallback wrapped in try/catch so a scheduler error can never lose a review. */
 'use strict';
 let DATA = null;
-const FB = {"apiKey":"AIzaSyAV6Q5_82Oc869dsnwwkEIVVT-wN6u31oc","authDomain":"t-helpers-interactive-books.firebaseapp.com","projectId":"t-helpers-interactive-books","storageBucket":"t-helpers-interactive-books.firebasestorage.app","messagingSenderId":"627098727569","appId":"1:627098727569:web:4fa660e0e4139a79747b30"}
+const FB = {"apiKey":"AIzaSyDV_DBWgICkiSgg_vLsa_QqpRRkSRx_GRo","authDomain":"deutsch-fb68a.firebaseapp.com","projectId":"deutsch-fb68a","storageBucket":"deutsch-fb68a.firebasestorage.app","messagingSenderId":"860383033303","appId":"1:860383033303:web:47ca4e8be8bd1b551b7d92"}
 , ENC = {"salt": "lPPmeko4l2yZGc9Vwjwdpg==", "iter": 310000, "v": "91c637d2eb"};   // ENC set = content and media are encrypted (published build)
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -771,7 +771,7 @@ const App = {
     }
     document.body.append(d); d.showModal();
     const say = t => { const f = $('.fbw', d); if (f) f.textContent = t; };
-    const fail = e => say({'auth/invalid-credential': 'Email or password is wrong.', 'auth/wrong-password': 'Email or password is wrong.', 'auth/user-not-found': 'No account with that email.', 'auth/too-many-requests': 'Too many tries. Wait a minute and try again.', 'auth/popup-closed-by-user': '', 'auth/network-request-failed': 'No internet connection.', 'auth/operation-not-allowed': 'This sign-in method is not switched on yet. Ask Anas.', 'auth/unauthorized-domain': 'This site is not authorized for sign-in yet. Ask Anas.'}[e && e.code] ?? 'Sign-in did not work. Try again.');
+    const fail = e => say({'auth/invalid-credential': 'Email or password is wrong.', 'auth/wrong-password': 'Email or password is wrong.', 'auth/user-not-found': 'No account with that email.', 'auth/too-many-requests': 'Too many tries. Wait a minute and try again.', 'auth/popup-closed-by-user': '', 'auth/network-request-failed': 'No internet connection.', 'auth/operation-not-allowed': 'This sign-in method is not switched on yet. Ask Anas.', 'auth/configuration-not-found': 'Sign-in is not set up yet. Ask Anas.', 'auth/unauthorized-domain': 'This site is not authorized for sign-in yet. Ask Anas.'}[e && e.code] ?? 'Sign-in did not work. Try again.');
     const ok = () => d.close();
     const ef = $('#ef', d);
     if (ef) ef.onsubmit = e => { e.preventDefault(); say('Einen Moment …'); Sync.email($('#em', d).value, $('#epw', d).value).then(ok, fail); };
