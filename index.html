@@ -174,7 +174,7 @@ select.pick{width:100%;border:1.5px solid var(--line);border-radius:10px}
 input.ok,select.ok{border-color:var(--ok);background:#e6f4ec}input.no,select.no{border-color:var(--no);background:#fbe9e8}input.near{border-color:var(--near);background:#fbf1dc}
 .sol{font-size:.85rem;color:var(--ok);font-weight:700;margin-left:.3rem}
 .ich{display:inline-flex;flex-wrap:wrap;gap:.3rem}
-.ich .opt{padding:.35rem .8rem;min-height:40px}
+.ich .opt{padding:.35rem .8rem;min-height:40px;white-space:nowrap}
 .opt.ok{background:var(--ok);border-color:var(--ok);color:#fff}.opt.no{background:var(--no);border-color:var(--no);color:#fff}.opt.right{border-color:var(--ok);border-width:3px}
 .bank{display:flex;flex-wrap:wrap;gap:.35rem;margin:.4rem 0 .6rem}
 .chip{font:400 .98rem var(--f-text);border:1.5px dashed var(--ink2);background:var(--paper);border-radius:8px;padding:.35rem .7rem;min-height:40px;cursor:pointer;color:var(--ink)}
@@ -238,6 +238,8 @@ dialog.acct form{display:grid;gap:.5rem;margin:.8rem 0}dialog.acct input{font:40
 dialog.acct .or{text-align:center;opacity:.6;margin:.3rem 0}dialog.acct [data-x=google]{width:100%}dialog.acct .row{display:flex;gap:.5rem;justify-content:flex-end;margin-top:.8rem}
 dialog.acct .small{font-size:.9rem;margin:.6rem 0 0}
 h2 small,h3 small{font:500 .6em var(--f-text);color:var(--ink2);margin-left:.3rem}
+.ln > .w + .ich{flex:1 1 18rem}
+.it.cat{grid-template-columns:1fr}.it.cat .w{min-width:9rem}
 </style>
 </head><body>
 <div id="app"></div>
@@ -284,7 +286,7 @@ ts-fsrs/dist/index.mjs:
 'use strict';
 let DATA = null;
 const FB = {"apiKey":"AIzaSyDV_DBWgICkiSgg_vLsa_QqpRRkSRx_GRo","authDomain":"deutsch-fb68a.firebaseapp.com","projectId":"deutsch-fb68a","storageBucket":"deutsch-fb68a.firebasestorage.app","messagingSenderId":"860383033303","appId":"1:860383033303:web:47ca4e8be8bd1b551b7d92"}
-, ENC = {"salt": "lPPmeko4l2yZGc9Vwjwdpg==", "iter": 310000, "v": "bbf188c510"};   // ENC set = content and media are encrypted (published build)
+, ENC = {"salt": "lPPmeko4l2yZGc9Vwjwdpg==", "iter": 310000, "v": "7ac114f24b"};   // ENC set = content and media are encrypted (published build)
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const DAYMS = 86400000;
@@ -621,7 +623,7 @@ const R = {};
 R.gap_fill = ex => {
   const fmt = fmtOf(ex);
   const html = bankHTML(ex.bank) + exampleHTML(ex.example) + (ex.levels ? `<details class="lvl"><summary>Help (version A)</summary><p>${esc(ex.levels.A)}</p></details>` : '') +
-    ex.items.map(it => `<div class="it"><span class="n">${esc(it.n)}</span><div>${it.lines.map(lineHTML).join('')}</div></div>`).join('');
+    ex.items.map(it => `<div class="it"><span class="n">${esc(it.n)}</span><div>${it.lines.map(lineHTML).join('')}</div></div>`).join('') + (ex.tip ? `<p class="tip">${esc(ex.tip)}</p>` : '');
   return {html, check(root){ const o = {score: 0, total: 0, wrong: []}; $$('input.gap', root).forEach(i => markGap(i, fmt, o)); return o; }};
 };
 R.inline_choice = ex => ({html: exampleHTML(ex.example) + ex.items.map(it => `<div class="it"><span class="n">${esc(it.n)}</span><div>${it.lines.map(lineHTML).join('')}</div></div>`).join(''),
@@ -653,7 +655,7 @@ R.ordering = ex => ({
 R.categorize = ex => {
   const labels = ex.categories.map(c => c.label);
   return {html: (ex.prompt ? `<p class="exmp">${esc(ex.prompt)}</p>` : '') + (ex.tip ? `<p class="tip">${esc(ex.tip)}</p>` : '') +
-    ex.bank.map(w => `<div class="it"><div class="ln"><span class="w">${esc(w)}</span><span class="ich">${labels.map(l => `<button type="button" class="opt" data-ok="${ex.categories.find(c => c.label === l).answers.includes(w) ? 1 : 0}">${esc(l)}</button>`).join('')}</span></div></div>`).join(''),
+    ex.bank.map(w => `<div class="it cat"><div class="ln"><span class="w">${esc(w)}</span><span class="ich">${labels.map(l => `<button type="button" class="opt" data-ok="${ex.categories.find(c => c.label === l).answers.includes(w) ? 1 : 0}">${esc(l)}</button>`).join('')}</span></div></div>`).join(''),
     check(root){ const o = {score: 0, total: 0, wrong: []}; markChoices(root, o); return o; }};
 };
 R.picture_match = ex => {
@@ -702,7 +704,7 @@ R.open_speaking = ex => ({
 });
 R.open_writing = ex => {
   const n = ex.prompts ? ex.prompts.length : ex.model && ex.check ? 5 : 1;
-  return {html: (ex.example ? exampleHTML(ex.example) : '') + (ex.word_boxes ? `<div class="wb">${ex.word_boxes.map(b => `<div class="bank">${b.map(w => `<button type="button" class="chip" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>`).join('')}</div>` : '') +
+  return {html: (ex.reading ? `<blockquote class="read">${esc(ex.reading)}</blockquote>` : '') + (ex.example ? exampleHTML(ex.example) : '') + (ex.tip ? `<p class="tip">${esc(ex.tip)}</p>` : '') + (ex.word_boxes ? `<div class="wb">${ex.word_boxes.map(b => `<div class="bank">${b.map(w => `<button type="button" class="chip" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>`).join('')}</div>` : '') +
     Array.from({length: n}, (_, i) => `<div class="it"><span class="n">${ex.prompts ? esc(ex.prompts[i]) : i + 1}</span><input class="gap free" data-want="" placeholder="…" autocapitalize="sentences" spellcheck="false"></div>`).join('') +
     (ex.model ? `<details class="model"><summary>Show model answer</summary>${ex.model.map(m => `<p>${esc(m)}</p>`).join('')}</details>` : ''),
     check(root){
@@ -732,7 +734,7 @@ function exercisePlayer(ex, host, onDone){
     <header class="exh"><div class="crumb">${book}, chapter ${ex.kapitel}, exercise ${esc(ex.aufgabe)}${ex.printed_page ? `, page ${ex.printed_page}` : ''}</div>
     <h2>${esc(ex.instructions)}</h2>${ex.instructions_en ? `<p class="ins-en">${esc(ex.instructions_en)}</p>` : ''}
     <div class="tools">${segs.length ? `<button type="button" class="btn play" data-act="play">▶ Listen${segs.length > 1 ? ` (${segs.length})` : ''}</button><button type="button" class="btn gh" data-act="rate">${Player.rate === 1 ? '1×' : '0.75×'}</button>` : ''}
-    ${ex.tracks && !segs.length ? '<span class="warn">Audio for this exercise is missing from the Drive</span>' : ''}${ex.substitute && segs.length ? '<span class="note">Audio from the Kursbuch (same content)</span>' : ''}
+    ${ex.tracks && ex.tracks.length && !segs.length ? '<span class="warn">Audio for this exercise is missing from the Drive</span>' : ''}${ex.substitute && segs.length ? '<span class="note">Audio from the Kursbuch (same content)</span>' : ''}
     ${ex.film ? `<span class="note">Film: scene ${ex.film.join(', ')}</span>` : ''}
     ${ex.page ? `<button type="button" class="btn gh" data-act="page">Show book page</button>` : ''}</div></header>
     <div class="exb">${r.html}</div>
@@ -860,8 +862,8 @@ function shell(cur){
 function planToday(){
   const k = Prog.data.kap, min = Prog.data.set.min || 60, n = Math.max(2, Math.round(min / 15));
   const due = dueCards().length, fresh = newCards(k).length;
-  const nextEx = exOrder(k).filter(e => !doneEx(e.id) && !isOpen(e));
-  const speak = exOrder(k).filter(e => !doneEx(e.id) && (e.type === 'listen_repeat' || e.type === 'partner_infogap' || (e.type === 'open_speaking' && (e.phrases || e.model || e.prompts || e.tracks))));
+  const nextEx = exOrder(k).filter(e => !doneEx(e.id) && !isOpen(e) && !e.film);   // film exercises wait until the videos are in the site
+  const speak = exOrder(k).filter(e => !doneEx(e.id) && !e.film && (e.type === 'listen_repeat' || e.type === 'partner_infogap' || (e.type === 'open_speaking' && (e.phrases || e.model || e.prompts || e.tracks))));
   const tracks = DATA.tracks.filter(t => t.kapitel === k && DATA.audio[trackKey(t)] && !Prog.data.tl[trackKey(t)]);
   const errs = Prog.data.err.length;
   const blocks = [];
@@ -899,7 +901,7 @@ function vToday(m){
   const d = Prog.data.days[dayNo()] || {m: 0, xp: 0}, st = streak(), k = Prog.data.kap;
   const plan = todayPlan(), min = Prog.data.set.min || 60, isDone = blockIsDone;
   const now = plan.findIndex(b => !isDone(b));
-  const kDone = exOrder(k).length && exOrder(k).every(e => doneEx(e.id) || isOpen(e)), nextK = AVAILABLE.find(x => x > k);
+  const kDone = exOrder(k).length && exOrder(k).every(e => doneEx(e.id) || isOpen(e) || e.film), nextK = AVAILABLE.find(x => x > k);
   const row = (b, i) => { const dn = isDone(b), cls = dn ? 'done' : i === now ? 'now' : '';
     return `<li class="${cls}"><a href="${b.href}" data-block="${esc(b.key)}"${b.cont ? ' data-cont="1"' : ''}><span class="t">${i * 15}–${(i + 1) * 15}</span><span class="z"><b>${esc(b.title)}</b><small>${esc(b.sub)}</small></span><span class="s">${dn ? '✓ Done' : i === now ? 'Boarding' : 'Later'}</span></a></li>`; };
   m.innerHTML = `<section class="hero"><p class="date">${new Date().toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'})}</p>
@@ -991,7 +993,7 @@ function vEx(m, id){
     const blk = App.block;
     if (blk && blk.startsWith('ex:') && App.cont){             // an exercise block: keep going until its 15 minutes are used
       const keys = new Set(((Prog.data.today || {}).blocks || []).map(b => b.key));
-      const more = seq.slice(i + 1).find(e => !doneEx(e.id) && !isOpen(e) && !keys.has('ex:' + e.id));
+      const more = seq.slice(i + 1).find(e => !doneEx(e.id) && !isOpen(e) && !e.film && !keys.has('ex:' + e.id));
       if (more && Date.now() - App.blockT < 12 * 60e3){ App.go('#ex/' + more.id); return; }
       blockDone(blk); App.block = null; App.go('#today'); return;
     }
