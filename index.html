@@ -333,7 +333,7 @@ ts-fsrs/dist/index.mjs:
 'use strict';
 let DATA = null;
 const FB = {"apiKey":"AIzaSyDV_DBWgICkiSgg_vLsa_QqpRRkSRx_GRo","authDomain":"deutsch-fb68a.firebaseapp.com","projectId":"deutsch-fb68a","storageBucket":"deutsch-fb68a.firebasestorage.app","messagingSenderId":"860383033303","appId":"1:860383033303:web:47ca4e8be8bd1b551b7d92"}
-, ENC = {"salt": "lPPmeko4l2yZGc9Vwjwdpg==", "iter": 310000, "v": "4727e73f62"};   // ENC set = content and media are encrypted (published build)
+, ENC = {"salt": "lPPmeko4l2yZGc9Vwjwdpg==", "iter": 310000, "v": "39e8130ef6"};   // ENC set = content and media are encrypted (published build)
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const DAYMS = 86400000;
@@ -673,7 +673,7 @@ function wireCommon(root){
     const c = e.target.closest('.chip[data-w]');
     if (c){
       const t = last && root.contains(last) ? last : $$('input.gap', root).find(i => !i.value);
-      if (t){ t.value = t.matches('.free') && t.value ? t.value + ' ' + c.dataset.w : c.dataset.w; t.dispatchEvent(new Event('input')); const nx = $$('input.gap', root).find(i => !i.value); if (nx && !t.matches('.free')) nx.focus(); }
+      if (t){ t.value = t.matches('.free') ? (t.value ? t.value + ' ' + c.dataset.w : c.dataset.w[0].toUpperCase() + c.dataset.w.slice(1)) : c.dataset.w;  /* a sentence starts with a capital */ t.dispatchEvent(new Event('input')); const nx = $$('input.gap', root).find(i => !i.value); if (nx && !t.matches('.free')) nx.focus(); }
     }
   });
 }
