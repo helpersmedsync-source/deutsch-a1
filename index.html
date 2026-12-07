@@ -333,7 +333,7 @@ ts-fsrs/dist/index.mjs:
 'use strict';
 let DATA = null;
 const FB = {"apiKey":"AIzaSyDV_DBWgICkiSgg_vLsa_QqpRRkSRx_GRo","authDomain":"deutsch-fb68a.firebaseapp.com","projectId":"deutsch-fb68a","storageBucket":"deutsch-fb68a.firebasestorage.app","messagingSenderId":"860383033303","appId":"1:860383033303:web:47ca4e8be8bd1b551b7d92"}
-, ENC = {"salt": "lPPmeko4l2yZGc9Vwjwdpg==", "iter": 310000, "v": "ea540c359f"};   // ENC set = content and media are encrypted (published build)
+, ENC = {"salt": "lPPmeko4l2yZGc9Vwjwdpg==", "iter": 310000, "v": "29c5f61241"};   // ENC set = content and media are encrypted (published build)
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const DAYMS = 86400000;
@@ -841,7 +841,7 @@ R.picture_match = ex => {
     check(root){ const o = {score: 0, total: 0, wrong: []}; $$('select.pick', root).forEach(s => { o.total++; const ok = s.value === s.dataset.want; s.classList.add(ok ? 'ok' : 'no'); if (ok) o.score++; else o.wrong.push({given: s.value, want: s.dataset.want, tag: 'other', el: s}); }); return o; }};
 };
 R.choice = ex => ({
-  html: readingHTML(ex.reading) + (ex.tip ? `<p class="tip">${esc(ex.tip)}</p>` : '') + exampleHTML(ex.example) + ex.items.map(it => `<div class="it"><span class="n">${esc(it.n)}</span><div class="ln">${it.track ? `<button type="button" class="ib" data-act="playone" data-t="${esc(it.track)}" aria-label="Play">▶</button>` : ''}${sayBtn(it.say)}${it.prompt ? `<span class="w">${esc(it.prompt)}</span>` : ''}<span class="ich">${it.options.map(op => `<button type="button" class="opt" data-ok="${op === it.answer ? 1 : 0}">${esc(op)}</button>`).join('')}</span></div></div>`).join(''),
+  html: readingHTML(ex.reading) + (ex.tip ? `<p class="tip">${esc(ex.tip)}</p>` : '') + exampleHTML(ex.example) + ex.items.map(it => `<div class="it"><span class="n">${esc(it.n)}</span><div class="ln">${it.track ? `<button type="button" class="ib" data-act="playone" data-t="${esc(it.track)}" aria-label="Play">▶</button>` : ''}${sayBtn(it.say)}${it.prompt ? `<span class="w">${esc(it.prompt)}</span>` : ''}<span class="ich">${it.options.map(op => `<button type="button" class="opt" data-ok="${op === it.answer || (it.also || []).includes(op) ? 1 : 0}">${esc(op)}</button>`).join('')}</span></div></div>`).join(''),
   check(root){ const o = {score: 0, total: 0, wrong: []}; markChoices(root, o); return o; }
 });
 R.multi_choice = ex => ({
