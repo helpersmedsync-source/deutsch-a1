@@ -305,6 +305,7 @@ h4.vt{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin:1.6rem 0 .
 .wsel .cnt{display:inline-block;min-width:1.7rem;padding:.05rem .4rem;border-radius:99px;background:var(--soft);color:var(--ink);font-size:.85rem;text-align:center}
 .wsel .btn.pri .cnt{background:#fff;color:var(--red)}
 .wsel .btn.zero{opacity:.45}
+.wsel .sub2{margin:.55rem 0 .3rem;font-size:.9rem;color:var(--ink2)}.wsel .sub2 small{margin-left:.3rem}
 </style>
 </head><body>
 <div id="app"></div>
@@ -1227,7 +1228,10 @@ function vKapitel(m, k, tab = 'uebungen'){
       <section class="wsel" aria-label="Choose what to practise">
         <h4>Practise</h4>
         <p class="lab">Topics <small>one, several or all</small></p>
-        <div class="tch"><button type="button" class="chip tog" data-t="*">All topics</button>${topics.map((t, ti) => `<button type="button" class="chip tog" data-t="${ti}">${esc(t)} <small>${V.filter(v => v.topic === t).length}</small></button>`).join('')}</div>
+        <p class="sub2">Word list of the book</p>
+        <div class="tch"><button type="button" class="chip tog" data-t="*">All topics <small>${V.length}</small></button>${topics.map((t, ti) => `<button type="button" class="chip tog" data-t="${ti}">${esc(t)} <small>${V.filter(v => v.topic === t).length}</small></button>`).join('')}</div>
+        ${X.length ? `<p class="sub2">More words from the Kursbuch <small>add them if you want more</small></p>
+        <div class="tch"><button type="button" class="chip tog" data-x="*">All extra words <small>${X.length}</small></button>${xtopics.map((t, ti) => `<button type="button" class="chip tog" data-x="${ti}">${esc(t)} <small>${X.filter(v => v.topic === t).length}</small></button>`).join('')}</div>` : ''}
         <p class="lab">Which words</p><div class="seg" data-o="pool"><button type="button" class="btn" data-v="next">New & due</button><button type="button" class="btn" data-v="all">All words</button></div>
         <p class="lab">How many words in a round</p><div class="seg" data-o="n">${[10, 20, 30, 0].map(n => `<button type="button" class="btn" data-v="${n}">${n || 'All'}</button>`).join('')}<label class="own">or type a number <input type="number" min="1" max="500" step="1" inputmode="numeric" aria-label="Number of words in a round"></label></div>
         <p class="lab">Order</p><div class="seg" data-o="order"><button type="button" class="btn" data-v="art">der → die → das</button><button type="button" class="btn" data-v="mix">Mixed</button></div>
@@ -1239,31 +1243,38 @@ function vKapitel(m, k, tab = 'uebungen'){
       <p class="hint">Stress: an <span class="st-l">u</span>nderline marks a long stressed vowel, a d<span class="st-s">o</span>t a short one. Say that part a little louder.</p>
       ${topics.map((t, ti) => `<h4 class="vt">${esc(t)} <button type="button" class="btn gh sm" data-only="${ti}">Practise this topic</button></h4>${grouped(V.filter(v => v.topic === t))}`).join('')}
       ${X.length ? `<h3>More words from the Kursbuch <small>extra</small></h3><p class="hint">The other words this chapter uses, including words from the instructions. They are not in your daily cards; practise them when you want more.</p>
-        <p><a class="btn" href="#w/${k}/extra">Practise 10 extra words</a> <span class="note">${X.filter(v => Prog.data.fc[v.id]).length} of ${X.length} started</span></p>
-        ${xtopics.map(t => `<h4>${esc(t)}</h4>${grouped(X.filter(v => v.topic === t))}`).join('')}` : ''}`;
+        <p><button type="button" class="btn" data-onlyx="*">Practise all extra words</button> <span class="note">${X.filter(v => Prog.data.fc[v.id]).length} of ${X.length} started</span></p>
+        ${xtopics.map((t, ti) => `<h4 class="vt">${esc(t)} <button type="button" class="btn gh sm" data-onlyx="${ti}">Practise this topic</button></h4>${grouped(X.filter(v => v.topic === t))}`).join('')}` : ''}`;
     const W = $('.wsel', T);
     const paint = () => {
       const S = wpGet(k);
-      $$('[data-t]', W).forEach(c => { const on = c.dataset.t === '*' ? S.topics.length === topics.length : S.topics.includes(topics[+c.dataset.t]); c.classList.toggle('sel', on); c.setAttribute('aria-pressed', on); });
+      const core = S.topics.filter(t => t[0] !== '+'), ext = S.topics.filter(t => t[0] === '+');
+      $$('[data-t]', W).forEach(c => { const on = c.dataset.t === '*' ? core.length === topics.length : core.includes(topics[+c.dataset.t]); c.classList.toggle('sel', on); c.setAttribute('aria-pressed', on); });
+      $$('[data-x]', W).forEach(c => { const on = c.dataset.x === '*' ? ext.length === xtopics.length : ext.includes('+' + xtopics[+c.dataset.x]); c.classList.toggle('sel', on); c.setAttribute('aria-pressed', on); });
       $$('[data-o]', W).forEach(g => $$('[data-v]', g).forEach(b => { const on = String(S[g.dataset.o]) === b.dataset.v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }));
       const own = $('.own input', W); if (document.activeElement !== own) own.value = [10, 20, 30, 0].includes(S.n) ? '' : S.n;
       own.closest('.own').classList.toggle('on', ![10, 20, 30, 0].includes(S.n));
       const all = wpWords(k, () => true, {n: 0, order: 'art'});
-      $('.wcount', W).innerHTML = all.length ? `<b>${all.length}</b> ${S.pool === 'next' ? 'new & due ' : ''}words in these topics` + (S.pool === 'next' && all.length < S.topics.reduce((s, t) => s + V.filter(v => v.topic === t).length, 0) ? ' <small>(you have rated the others; they come back on their review day)</small>' : '')
+      const fromX = all.filter(v => v.extra).length, inTopics = DATA.vocab.filter(v => v.kapitel === k && S.topics.includes(v.extra ? '+' + v.topic : v.topic)).length;
+      $('.wcount', W).innerHTML = all.length ? `<b>${all.length}</b> ${S.pool === 'next' ? 'new & due ' : ''}words in these topics${fromX ? ` <small>(${fromX < all.length ? `${all.length - fromX} from the word list, ${fromX} extra` : 'all extra words'})</small>` : ''}` + (S.pool === 'next' && all.length < inTopics ? ' <small>– you have rated the others; they come back on their review day</small>' : '')
         : 'Nothing new or due in these topics. Choose <b>All words</b> to test yourself on them again.';
       $$('[data-mode]', W).forEach(a => { const c = wpWords(k, W_FITS[a.dataset.mode], {order: 'art'}).length; $('.cnt', a).textContent = c; a.classList.toggle('zero', !c); });
     };
     W.onclick = e => {
-      const c = e.target.closest('[data-t]'), o = e.target.closest('[data-v]');
-      if (c){ const S = wpGet(k); let sel = c.dataset.t === '*' ? (S.topics.length === topics.length ? [] : topics) : (S.topics.length === topics.length ? [] : S.topics);
-        if (c.dataset.t !== '*'){ const t = topics[+c.dataset.t]; sel = sel.includes(t) ? sel.filter(x => x !== t) : [...sel, t]; }
-        if (!sel.length && c.dataset.t === '*') sel = topics;
-        if (!sel.length) sel = topics;
-        wpSave(k, {topics: sel}); paint(); return; }
+      const c = e.target.closest('[data-t], [data-x]'), o = e.target.closest('[data-v]');
+      if (c){ const S = wpGet(k); let core = S.topics.filter(t => t[0] !== '+'), ext = S.topics.filter(t => t[0] === '+');
+        const d = c.dataset, X1 = xtopics.map(t => '+' + t);
+        if (d.t === '*') core = core.length === topics.length ? [] : topics;
+        else if (d.t != null){ const t = topics[+d.t]; core = core.length === topics.length ? [t] : core.includes(t) ? core.filter(x => x !== t) : [...core, t]; }   // from "all", a tap picks just that topic
+        if (d.x === '*') ext = ext.length === X1.length ? [] : X1;
+        else if (d.x != null){ const t = X1[+d.x]; ext = ext.includes(t) ? ext.filter(x => x !== t) : [...ext, t]; }
+        const sel = [...core, ...ext];
+        wpSave(k, {topics: sel.length ? sel : topics}); paint(); return; }
       if (o){ const key = o.closest('[data-o]').dataset.o; wpSave(k, {[key]: key === 'n' ? +o.dataset.v : o.dataset.v}); paint(); }
     };
     $('.own input', W).oninput = e => { const n = Math.round(+e.target.value); if (n >= 1){ wpSave(k, {n: Math.min(n, 500)}); paint(); } };
-    T.addEventListener('click', e => { const b = e.target.closest('[data-only]'); if (!b) return; wpSave(k, {topics: [topics[+b.dataset.only]]}); paint(); W.scrollIntoView({behavior: REDUCED() ? 'auto' : 'smooth', block: 'start'}); });
+    T.addEventListener('click', e => { const b = e.target.closest('[data-only], [data-onlyx]'); if (!b) return;
+      const d = b.dataset; wpSave(k, {topics: d.only != null ? [topics[+d.only]] : d.onlyx === '*' ? xtopics.map(t => '+' + t) : ['+' + xtopics[+d.onlyx]]}); paint(); W.scrollIntoView({behavior: REDUCED() ? 'auto' : 'smooth', block: 'start'}); });
     paint();
   }
   if (tab === 'hoeren'){
@@ -1303,14 +1314,16 @@ function vEx(m, id){
 /* ---------- words ---------- */
 /* inside each topic: der, die, das, plural-only nouns, verbs, the rest (Yousef: "all the der words together") */
 const W_GROUPS = ['der', 'die', 'das', 'die (Plural)', 'Verben', 'Andere Wörter'];
-const W_FITS = {karten: () => true, nomen: v => ['der', 'die', 'das'].includes(v.article), artikel: v => v.article, plural: v => v.article && pluralOf(v),
+const W_ART = v => ['der', 'die', 'das'].includes(v.article);
+const W_FITS = {karten: () => true, nomen: W_ART, artikel: W_ART, plural: v => W_ART(v) && pluralOf(v),
   schreiben: v => v.en && v.pos !== 'number', hoeren: v => v.en && v.pos !== 'number'};   // which words each drill can use
 const wGroup = v => v.article && v.number === 'Pl' ? 3 : v.article === 'der' ? 0 : v.article === 'die' ? 1 : v.article === 'das' ? 2 : v.pos === 'verb' ? 4 : 5;
 /* the practice choice on the Words tab: topics per chapter, how many, order, new & due or all; saved with the progress */
 function wpGet(k){
   const s = Prog.data.set.wp || {}, all = [...new Set(DATA.vocab.filter(v => v.kapitel === k && !v.extra).map(v => v.topic))];
-  const t = ((s.t || {})[k] || []).filter(x => all.includes(x));
-  return {topics: t.length ? t : all, all, n: s.n == null ? 10 : s.n, order: s.order || 'art', pool: s.pool || 'next'};
+  const xall = [...new Set(DATA.vocab.filter(v => v.kapitel === k && v.extra).map(v => '+' + v.topic))];   // extra Kursbuch words: topic names with a "+"
+  const t = ((s.t || {})[k] || []).filter(x => all.includes(x) || xall.includes(x));
+  return {topics: t.length ? t : all, all: [...all, ...xall], n: s.n == null ? 10 : s.n, order: s.order || 'art', pool: s.pool || 'next'};
 }
 function wpSave(k, c){
   const s = Prog.data.set.wp = Prog.data.set.wp || {};
@@ -1320,9 +1333,10 @@ function wpSave(k, c){
 }
 function wpWords(k, fit = () => true, over = {}){
   const S = {...wpGet(k), ...over};
-  let L = DATA.vocab.filter(v => v.kapitel === k && !v.extra && S.topics.includes(v.topic) && fit(v));
+  const tk = v => v.extra ? '+' + v.topic : v.topic;
+  let L = DATA.vocab.filter(v => v.kapitel === k && S.topics.includes(tk(v)) && fit(v));
   if (S.pool === 'next') L = L.filter(v => !Prog.data.fc[v.id] || isDue(v.id));
-  L = S.order === 'mix' ? shuffle(L) : L.map((v, i) => [v, i]).sort((a, b) => S.all.indexOf(a[0].topic) - S.all.indexOf(b[0].topic) || wGroup(a[0]) - wGroup(b[0]) || a[1] - b[1]).map(x => x[0]);
+  L = S.order === 'mix' ? shuffle(L) : L.map((v, i) => [v, i]).sort((a, b) => S.all.indexOf(tk(a[0])) - S.all.indexOf(tk(b[0])) || wGroup(a[0]) - wGroup(b[0]) || a[1] - b[1]).map(x => x[0]);
   return S.n ? L.slice(0, S.n) : L;
 }
 function vWords(m, k, mode = 'karten'){
