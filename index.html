@@ -287,6 +287,18 @@ dialog.film{width:min(96vw,900px);padding:1rem}dialog.film h2{margin:.2rem 3rem 
 .memc:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .memn{color:var(--ink2);font-size:.9rem}
 @media (prefers-reduced-motion:reduce){.memc{transition:none}}
+
+/* Words tab: choose topics, how many, order */
+.wsel{border:2px solid var(--ink);border-radius:12px;background:var(--card);padding:.9rem 1rem 1rem;margin:.9rem 0 1.4rem}
+.wsel h4{margin:0 0 .2rem}
+.wsel .lab{margin:.8rem 0 .35rem;font-weight:700}.wsel .lab small{font-weight:400;margin-left:.3rem}
+.wsel .seg .btn{min-height:42px;padding:.4rem .95rem}
+.wsel [data-o] .btn.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.tch{display:flex;flex-wrap:wrap;gap:.4rem}.tch .chip small{color:inherit;opacity:.75;margin-left:.2rem}
+.wcount{margin:.9rem 0 .6rem;font-size:1.02rem}
+h4.vt{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin:1.6rem 0 .2rem}
+.btn.sm{min-height:34px;padding:.2rem .7rem;font-size:.85rem}
+.vg{margin:.75rem 0 .15rem;font-size:.88rem;color:var(--ink2);font-weight:700}.vg .art{font-size:.95rem;padding:.05rem .45rem}
 </style>
 </head><body>
 <div id="app"></div>
@@ -333,7 +345,7 @@ ts-fsrs/dist/index.mjs:
 'use strict';
 let DATA = null;
 const FB = {"apiKey":"AIzaSyDV_DBWgICkiSgg_vLsa_QqpRRkSRx_GRo","authDomain":"deutsch-fb68a.firebaseapp.com","projectId":"deutsch-fb68a","storageBucket":"deutsch-fb68a.firebasestorage.app","messagingSenderId":"860383033303","appId":"1:860383033303:web:47ca4e8be8bd1b551b7d92"}
-, ENC = {"salt": "lPPmeko4l2yZGc9Vwjwdpg==", "iter": 310000, "v": "19e28280a0"};   // ENC set = content and media are encrypted (published build)
+, ENC = {"salt": "lPPmeko4l2yZGc9Vwjwdpg==", "iter": 310000, "v": "7273a91eac"};   // ENC set = content and media are encrypted (published build)
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const DAYMS = 86400000;
@@ -672,7 +684,8 @@ function wireCommon(root){
     if (o && !o.closest('.done')){ $$('.opt', o.parentNode).forEach(x => x.classList.remove('sel')); o.classList.add('sel'); }
     const c = e.target.closest('.chip[data-w]');
     if (c){
-      const t = last && root.contains(last) ? last : $$('input.gap', root).find(i => !i.value);
+      const it = c.closest('.it'), mine = it ? $$('input.gap', it) : [];   /* a tile bank inside an item (sentence builder) fills that item's own blank */
+      const t = mine.length ? (mine.includes(last) ? last : mine.find(i => !i.value || i.matches('.free')) || mine[0]) : (last && root.contains(last) ? last : $$('input.gap', root).find(i => !i.value));
       if (t){ t.value = t.matches('.free') ? (t.value ? t.value + ' ' + c.dataset.w : c.dataset.w[0].toUpperCase() + c.dataset.w.slice(1)) : c.dataset.w;  /* a sentence starts with a capital */ t.dispatchEvent(new Event('input')); const nx = $$('input.gap', root).find(i => !i.value); if (nx && !t.matches('.free')) nx.focus(); }
     }
   });
@@ -1202,13 +1215,45 @@ function vKapitel(m, k, tab = 'uebungen'){
     const X = DATA.vocab.filter(v => v.kapitel === k && v.extra), xtopics = [...new Set(X.map(v => v.topic))];
     const known = V.filter(v => isKnown(v.id)).length;
     const row = v => `<li><span>${vocabWord(v)}${v.plural ? `<small>, ${esc(v.plural)}</small>` : ''}${v.er_form ? `<small>, ${esc(v.er_form)}</small>` : ''}</span><span class="en">${esc(v.en || '')}</span></li>`;
+    const grouped = L => W_GROUPS.map((g, gi) => { const G = L.filter(v => wGroup(v) === gi); return G.length ? `<p class="vg">${gi < 4 ? `<span class="art art-${gi === 3 ? 'die' : g}">${g}</span>` : g}</p><ul class="vl">${G.map(row).join('')}</ul>` : ''; }).join('');
+    const MODES = [['karten', 'Flashcards'], ['nomen', 'Nouns: article · plural · feminine'], ['artikel', 'der/die/das'], ['plural', 'Plurals'], ['schreiben', 'Write the word'], ['hoeren', 'Listen & type']];
     T.innerHTML = `<p><b>${V.length}</b> words, ${known} learned, ${V.filter(v => isDue(v.id)).length} due</p>
-      <div class="seg wide">${[['karten', 'Flashcards'], ['nomen', 'Nouns: article · plural · feminine'], ['artikel', 'der/die/das'], ['plural', 'Plurals'], ['schreiben', 'Write the word'], ['hoeren', 'Listen & type']].map(([mo, n]) => `<a class="btn${mo === 'nomen' ? ' pri' : ''}" href="#w/${k}/${mo}">${n}</a>`).join('')}</div>
+      <section class="wsel" aria-label="Choose what to practise">
+        <h4>Practise</h4>
+        <p class="lab">Topics <small>one, several or all</small></p>
+        <div class="tch"><button type="button" class="chip tog" data-t="*">All topics</button>${topics.map((t, ti) => `<button type="button" class="chip tog" data-t="${ti}">${esc(t)} <small>${V.filter(v => v.topic === t).length}</small></button>`).join('')}</div>
+        <p class="lab">Which words</p><div class="seg" data-o="pool"><button type="button" class="btn" data-v="next">New & due</button><button type="button" class="btn" data-v="all">All words</button></div>
+        <p class="lab">How many</p><div class="seg" data-o="n">${[10, 20, 30, 0].map(n => `<button type="button" class="btn" data-v="${n}">${n || 'All'}</button>`).join('')}</div>
+        <p class="lab">Order</p><div class="seg" data-o="order"><button type="button" class="btn" data-v="art">der → die → das</button><button type="button" class="btn" data-v="mix">Mixed</button></div>
+        <p class="wcount" aria-live="polite"></p>
+        <div class="seg wide">${MODES.map(([mo, n]) => `<a class="btn${mo === 'karten' ? ' pri' : ''}" href="#w/${k}/${mo}">${n}</a>`).join('')}</div>
+        <p class="note">Your choice is saved. A card you rate Good or Easy waits until its review day, so New & due always goes on with the next words.</p>
+      </section>
       <p class="hint">Stress: an <span class="st-l">u</span>nderline marks a long stressed vowel, a d<span class="st-s">o</span>t a short one. Say that part a little louder.</p>
-      ${topics.map(t => `<h4>${esc(t)}</h4><ul class="vl">${V.filter(v => v.topic === t).map(row).join('')}</ul>`).join('')}
+      ${topics.map((t, ti) => `<h4 class="vt">${esc(t)} <button type="button" class="btn gh sm" data-only="${ti}">Practise this topic</button></h4>${grouped(V.filter(v => v.topic === t))}`).join('')}
       ${X.length ? `<h3>More words from the Kursbuch <small>extra</small></h3><p class="hint">The other words this chapter uses, including words from the instructions. They are not in your daily cards; practise them when you want more.</p>
         <p><a class="btn" href="#w/${k}/extra">Practise 10 extra words</a> <span class="note">${X.filter(v => Prog.data.fc[v.id]).length} of ${X.length} started</span></p>
-        ${xtopics.map(t => `<h4>${esc(t)}</h4><ul class="vl">${X.filter(v => v.topic === t).map(row).join('')}</ul>`).join('')}` : ''}`;
+        ${xtopics.map(t => `<h4>${esc(t)}</h4>${grouped(X.filter(v => v.topic === t))}`).join('')}` : ''}`;
+    const W = $('.wsel', T);
+    const paint = () => {
+      const S = wpGet(k);
+      $$('[data-t]', W).forEach(c => { const on = c.dataset.t === '*' ? S.topics.length === topics.length : S.topics.includes(topics[+c.dataset.t]); c.classList.toggle('sel', on); c.setAttribute('aria-pressed', on); });
+      $$('[data-o]', W).forEach(g => $$('[data-v]', g).forEach(b => { const on = String(S[g.dataset.o]) === b.dataset.v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }));
+      const all = wpWords(k, () => true, {n: 0}), shown = S.n ? Math.min(S.n, all.length) : all.length;
+      $('.wcount', W).innerHTML = all.length ? `<b>${shown}</b> of ${all.length} words in a round` + (S.pool === 'next' && all.length < S.topics.reduce((s, t) => s + V.filter(v => v.topic === t).length, 0) ? ' <small>(you have rated the others; they come back on their review day)</small>' : '')
+        : 'Nothing new or due in these topics. Choose <b>All words</b> to test yourself on them again.';
+    };
+    W.onclick = e => {
+      const c = e.target.closest('[data-t]'), o = e.target.closest('[data-v]');
+      if (c){ const S = wpGet(k); let sel = c.dataset.t === '*' ? (S.topics.length === topics.length ? [] : topics) : (S.topics.length === topics.length ? [] : S.topics);
+        if (c.dataset.t !== '*'){ const t = topics[+c.dataset.t]; sel = sel.includes(t) ? sel.filter(x => x !== t) : [...sel, t]; }
+        if (!sel.length && c.dataset.t === '*') sel = topics;
+        if (!sel.length) sel = topics;
+        wpSave(k, {topics: sel}); paint(); return; }
+      if (o){ const key = o.closest('[data-o]').dataset.o; wpSave(k, {[key]: key === 'n' ? +o.dataset.v : o.dataset.v}); paint(); }
+    };
+    T.addEventListener('click', e => { const b = e.target.closest('[data-only]'); if (!b) return; wpSave(k, {topics: [topics[+b.dataset.only]]}); paint(); W.scrollIntoView({behavior: REDUCED() ? 'auto' : 'smooth', block: 'start'}); });
+    paint();
   }
   if (tab === 'hoeren'){
     const tr = DATA.tracks.filter(t => t.kapitel === k);
@@ -1245,18 +1290,40 @@ function vEx(m, id){
 }
 
 /* ---------- words ---------- */
+/* inside each topic: der, die, das, plural-only nouns, verbs, the rest (Yousef: "all the der words together") */
+const W_GROUPS = ['der', 'die', 'das', 'die (Plural)', 'Verben', 'Andere Wörter'];
+const wGroup = v => v.article && v.number === 'Pl' ? 3 : v.article === 'der' ? 0 : v.article === 'die' ? 1 : v.article === 'das' ? 2 : v.pos === 'verb' ? 4 : 5;
+/* the practice choice on the Words tab: topics per chapter, how many, order, new & due or all; saved with the progress */
+function wpGet(k){
+  const s = Prog.data.set.wp || {}, all = [...new Set(DATA.vocab.filter(v => v.kapitel === k && !v.extra).map(v => v.topic))];
+  const t = ((s.t || {})[k] || []).filter(x => all.includes(x));
+  return {topics: t.length ? t : all, all, n: s.n == null ? 10 : s.n, order: s.order || 'art', pool: s.pool || 'next'};
+}
+function wpSave(k, c){
+  const s = Prog.data.set.wp = Prog.data.set.wp || {};
+  if (c.topics){ s.t = s.t || {}; s.t[k] = c.topics; }
+  ['n', 'order', 'pool'].forEach(x => { if (c[x] != null) s[x] = c[x]; });
+  Prog.save();
+}
+function wpWords(k, fit = () => true, over = {}){
+  const S = {...wpGet(k), ...over};
+  let L = DATA.vocab.filter(v => v.kapitel === k && !v.extra && S.topics.includes(v.topic) && fit(v));
+  if (S.pool === 'next') L = L.filter(v => !Prog.data.fc[v.id] || isDue(v.id));
+  L = S.order === 'mix' ? shuffle(L) : L.map((v, i) => [v, i]).sort((a, b) => S.all.indexOf(a[0].topic) - S.all.indexOf(b[0].topic) || wGroup(a[0]) - wGroup(b[0]) || a[1] - b[1]).map(x => x[0]);
+  return S.n ? L.slice(0, S.n) : L;
+}
 function vWords(m, k, mode = 'karten'){
   k = +k;
   if (mode === 'nomen') return vNouns(m, k);
-  const V = DATA.vocab.filter(v => v.kapitel === k && !v.extra);
+  const mode0 = mode, plan = App.block === 'words';     // the daily plan's word block keeps its own mix: due cards + 10 new
+  const fits = {karten: () => true, artikel: v => v.article, plural: v => v.article && pluralOf(v)}[mode] || (v => v.en && v.pos !== 'number');
   let q;
   if (mode === 'extra'){ q = shuffle(newExtras(k)).slice(0, 10); mode = 'karten'; }
-  else if (mode === 'karten') q = [...dueCards().map(id => VOC[id]), ...shuffle(newCards(k)).slice(0, 10)];
-  else if (mode === 'artikel') q = shuffle(V.filter(v => v.article)).slice(0, 15);
-  else if (mode === 'plural') q = shuffle(V.filter(v => v.article && pluralOf(v))).slice(0, 12);
-  else q = shuffle(V.filter(v => v.en && v.pos !== 'number')).slice(0, 12);
+  else if (plan && mode === 'karten') q = [...dueCards().map(id => VOC[id]), ...shuffle(newCards(k)).slice(0, 10)];
+  else q = wpWords(k, fits);
+  if (!q.length){ m.innerHTML = `<p class="back"><a href="#k/${k}/woerter">← Words</a><span></span></p><section class="card fin"><h2>Nothing to practise</h2><p>All words in the topics you chose are learned and not due yet.</p><a class="btn pri" href="#k/${k}/woerter">Choose All words or other topics</a></section>`; return; }
   let i = 0, right = 0;
-  const end = () => { m.innerHTML = `<section class="card fin"><h2>Fertig! <small>Done!</small></h2><p>${mode === 'karten' ? `${q.length} cards reviewed.` : `${right} / ${q.length} correct.`}</p><a class="btn pri" href="#today">Back to today's plan</a> <a class="btn" href="#k/${k}/woerter">All words</a></section>`;
+  const end = () => { m.innerHTML = `<section class="card fin"><h2>Fertig! <small>Done!</small></h2><p>${mode === 'karten' ? `${q.length} cards reviewed.` : `${right} / ${q.length} correct.`}</p>${plan ? `<a class="btn pri" href="#today">Back to today's plan</a>` : `<button class="btn pri" data-act="more">Another round</button> <a class="btn" href="#today">Today's plan</a>`} <a class="btn" href="#k/${k}/woerter">All words</a></section>`;
     if (App.block === 'words'){ blockDone('words'); App.block = null; } Prog.xp(q.length ? 3 : 0); Prog.save(); };
   const draw = () => {
     if (i >= q.length) return end();
@@ -1278,6 +1345,7 @@ function vWords(m, k, mode = 'karten'){
     const inp = $('input.big-in', m); if (inp) inp.focus();
   };
   m.onclick = e => {
+    if (e.target.closest('[data-act="more"]')) return vWords(m, k, mode0);
     const s = e.target.closest('.say'); if (s){ tts(s.dataset.say); return; }
     if (e.target.closest('[data-act="speak"]')){ Prog.data.set.speak = !autoSpeak(); Prog.save(); e.target.textContent = 'Auto-speak: ' + (autoSpeak() ? 'on' : 'off'); return; }
     const card = e.target.closest('.flip');
@@ -1311,15 +1379,14 @@ function plOptions(v){
   return shuffle([right, ...shuffle(cand).slice(0, 3)]);
 }
 function vNouns(m, k){
-  const all = DATA.vocab.filter(v => v.kapitel === k && !v.extra && ['der', 'die', 'das'].includes(v.article));
-  const people = shuffle(all.filter(v => v.fem || v.masc)), rest = shuffle(all.filter(v => !v.fem && !v.masc));
-  const q = shuffle([...people.slice(0, 5), ...rest.slice(0, Math.max(0, 12 - Math.min(5, people.length)))]);
+  const q = wpWords(k, v => ['der', 'die', 'das'].includes(v.article));
+  if (!q.length){ m.innerHTML = `<p class="back"><a href="#k/${k}/woerter">← Words</a><span></span></p><section class="card fin"><h2>Nothing to practise</h2><p>All nouns in the topics you chose are learned and not due yet.</p><a class="btn pri" href="#k/${k}/woerter">Choose All words or other topics</a></section>`; return; }
   let i = 0, step = 0, right = 0, total = 0, okAll = true;
   const steps = v => ['art', ...(pluralOf(v) && v.number !== 'Sg' ? ['pl'] : []), ...(v.fem ? ['fem'] : v.masc ? ['masc'] : []), 'sum'];
   const forms = v => { const out = [[v.article, v.lemma.replace('|', '')]]; const p = pluralOf(v); if (p && v.number !== 'Sg') out.push(['die', p]);
     const o = v.fem || v.masc; if (o){ out.push([v.fem ? 'die' : 'der', o.lemma]); const op = v.fem ? femPlural(o) : pluralOf({lemma: o.lemma, plural: o.plural}); if (op) out.push(['die', op]); } return out; };
   const label = {art: 'Article', pl: 'Plural', fem: 'Feminine', masc: 'Masculine', sum: 'All forms'};
-  const end = () => { m.innerHTML = `<section class="card fin"><h2>Fertig! <small>Done!</small></h2><p>${right} / ${total} correct.</p><a class="btn pri" href="#w/${k}/nomen">Another round</a> <a class="btn" href="#k/${k}/woerter">All words</a> <a class="btn" href="#today">Today's plan</a></section>`; Prog.xp(Math.round(right / 2)); Prog.save(); };
+  const end = () => { m.innerHTML = `<section class="card fin"><h2>Fertig! <small>Done!</small></h2><p>${right} / ${total} correct.</p><button class="btn pri" data-act="more">Another round</button> <a class="btn" href="#k/${k}/woerter">All words</a> <a class="btn" href="#today">Today's plan</a></section>`; Prog.xp(Math.round(right / 2)); Prog.save(); };
   const draw = () => {
     if (i >= q.length) return end();
     const v = q[i], st = steps(v)[step], o = v.fem || v.masc;
@@ -1339,6 +1406,7 @@ function vNouns(m, k){
   const advance = (ms) => setTimeout(() => { step++; draw(); }, ms);
   const miss = (v, given, want, tag) => { okAll = false; Prog.mistake({ex: 'vocab:' + v.id, given, want, tag}); };
   m.onclick = e => {
+    if (e.target.closest('[data-act="more"]')) return vNouns(m, k);
     const v = q[i]; if (!v) return; const st = steps(v)[step];
     const s = e.target.closest('.say'); if (s){ tts(s.dataset.say); return; }
     if (e.target.closest('[data-act="all"]')) return ttsSeq(forms(v).map(([a, w]) => a + ' ' + w));
