@@ -299,6 +299,12 @@ dialog.film{width:min(96vw,900px);padding:1rem}dialog.film h2{margin:.2rem 3rem 
 h4.vt{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin:1.6rem 0 .2rem}
 .btn.sm{min-height:34px;padding:.2rem .7rem;font-size:.85rem}
 .vg{margin:.75rem 0 .15rem;font-size:.88rem;color:var(--ink2);font-weight:700}.vg .art{font-size:.95rem;padding:.05rem .45rem}
+.wsel .own{display:inline-flex;align-items:center;gap:.45rem;margin-left:.4rem;font-size:.92rem;color:var(--ink2)}
+.wsel .own input{width:5.2rem;min-height:42px;font:700 1rem var(--f-text);border:2px solid var(--ink);border-radius:8px;padding:.3rem .5rem;background:var(--card);color:var(--ink)}
+.wsel .own.on input{background:var(--ink);color:var(--paper)}
+.wsel .cnt{display:inline-block;min-width:1.7rem;padding:.05rem .4rem;border-radius:99px;background:var(--soft);color:var(--ink);font-size:.85rem;text-align:center}
+.wsel .btn.pri .cnt{background:#fff;color:var(--red)}
+.wsel .btn.zero{opacity:.45}
 </style>
 </head><body>
 <div id="app"></div>
@@ -1223,10 +1229,11 @@ function vKapitel(m, k, tab = 'uebungen'){
         <p class="lab">Topics <small>one, several or all</small></p>
         <div class="tch"><button type="button" class="chip tog" data-t="*">All topics</button>${topics.map((t, ti) => `<button type="button" class="chip tog" data-t="${ti}">${esc(t)} <small>${V.filter(v => v.topic === t).length}</small></button>`).join('')}</div>
         <p class="lab">Which words</p><div class="seg" data-o="pool"><button type="button" class="btn" data-v="next">New & due</button><button type="button" class="btn" data-v="all">All words</button></div>
-        <p class="lab">How many</p><div class="seg" data-o="n">${[10, 20, 30, 0].map(n => `<button type="button" class="btn" data-v="${n}">${n || 'All'}</button>`).join('')}</div>
+        <p class="lab">How many words in a round</p><div class="seg" data-o="n">${[10, 20, 30, 0].map(n => `<button type="button" class="btn" data-v="${n}">${n || 'All'}</button>`).join('')}<label class="own">or type a number <input type="number" min="1" max="500" step="1" inputmode="numeric" aria-label="Number of words in a round"></label></div>
         <p class="lab">Order</p><div class="seg" data-o="order"><button type="button" class="btn" data-v="art">der → die → das</button><button type="button" class="btn" data-v="mix">Mixed</button></div>
         <p class="wcount" aria-live="polite"></p>
-        <div class="seg wide">${MODES.map(([mo, n]) => `<a class="btn${mo === 'karten' ? ' pri' : ''}" href="#w/${k}/${mo}">${n}</a>`).join('')}</div>
+        <p class="lab">Start <small>the number on each button is how many words that round has</small></p>
+        <div class="seg wide">${MODES.map(([mo, n]) => `<a class="btn${mo === 'karten' ? ' pri' : ''}" data-mode="${mo}" href="#w/${k}/${mo}">${n} <span class="cnt"></span></a>`).join('')}</div>
         <p class="note">Your choice is saved. A card you rate Good or Easy waits until its review day, so New & due always goes on with the next words.</p>
       </section>
       <p class="hint">Stress: an <span class="st-l">u</span>nderline marks a long stressed vowel, a d<span class="st-s">o</span>t a short one. Say that part a little louder.</p>
@@ -1239,9 +1246,12 @@ function vKapitel(m, k, tab = 'uebungen'){
       const S = wpGet(k);
       $$('[data-t]', W).forEach(c => { const on = c.dataset.t === '*' ? S.topics.length === topics.length : S.topics.includes(topics[+c.dataset.t]); c.classList.toggle('sel', on); c.setAttribute('aria-pressed', on); });
       $$('[data-o]', W).forEach(g => $$('[data-v]', g).forEach(b => { const on = String(S[g.dataset.o]) === b.dataset.v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }));
-      const all = wpWords(k, () => true, {n: 0}), shown = S.n ? Math.min(S.n, all.length) : all.length;
-      $('.wcount', W).innerHTML = all.length ? `<b>${shown}</b> of ${all.length} words in a round` + (S.pool === 'next' && all.length < S.topics.reduce((s, t) => s + V.filter(v => v.topic === t).length, 0) ? ' <small>(you have rated the others; they come back on their review day)</small>' : '')
+      const own = $('.own input', W); if (document.activeElement !== own) own.value = [10, 20, 30, 0].includes(S.n) ? '' : S.n;
+      own.closest('.own').classList.toggle('on', ![10, 20, 30, 0].includes(S.n));
+      const all = wpWords(k, () => true, {n: 0, order: 'art'});
+      $('.wcount', W).innerHTML = all.length ? `<b>${all.length}</b> ${S.pool === 'next' ? 'new & due ' : ''}words in these topics` + (S.pool === 'next' && all.length < S.topics.reduce((s, t) => s + V.filter(v => v.topic === t).length, 0) ? ' <small>(you have rated the others; they come back on their review day)</small>' : '')
         : 'Nothing new or due in these topics. Choose <b>All words</b> to test yourself on them again.';
+      $$('[data-mode]', W).forEach(a => { const c = wpWords(k, W_FITS[a.dataset.mode], {order: 'art'}).length; $('.cnt', a).textContent = c; a.classList.toggle('zero', !c); });
     };
     W.onclick = e => {
       const c = e.target.closest('[data-t]'), o = e.target.closest('[data-v]');
@@ -1252,6 +1262,7 @@ function vKapitel(m, k, tab = 'uebungen'){
         wpSave(k, {topics: sel}); paint(); return; }
       if (o){ const key = o.closest('[data-o]').dataset.o; wpSave(k, {[key]: key === 'n' ? +o.dataset.v : o.dataset.v}); paint(); }
     };
+    $('.own input', W).oninput = e => { const n = Math.round(+e.target.value); if (n >= 1){ wpSave(k, {n: Math.min(n, 500)}); paint(); } };
     T.addEventListener('click', e => { const b = e.target.closest('[data-only]'); if (!b) return; wpSave(k, {topics: [topics[+b.dataset.only]]}); paint(); W.scrollIntoView({behavior: REDUCED() ? 'auto' : 'smooth', block: 'start'}); });
     paint();
   }
@@ -1292,6 +1303,8 @@ function vEx(m, id){
 /* ---------- words ---------- */
 /* inside each topic: der, die, das, plural-only nouns, verbs, the rest (Yousef: "all the der words together") */
 const W_GROUPS = ['der', 'die', 'das', 'die (Plural)', 'Verben', 'Andere Wörter'];
+const W_FITS = {karten: () => true, nomen: v => ['der', 'die', 'das'].includes(v.article), artikel: v => v.article, plural: v => v.article && pluralOf(v),
+  schreiben: v => v.en && v.pos !== 'number', hoeren: v => v.en && v.pos !== 'number'};   // which words each drill can use
 const wGroup = v => v.article && v.number === 'Pl' ? 3 : v.article === 'der' ? 0 : v.article === 'die' ? 1 : v.article === 'das' ? 2 : v.pos === 'verb' ? 4 : 5;
 /* the practice choice on the Words tab: topics per chapter, how many, order, new & due or all; saved with the progress */
 function wpGet(k){
@@ -1316,7 +1329,7 @@ function vWords(m, k, mode = 'karten'){
   k = +k;
   if (mode === 'nomen') return vNouns(m, k);
   const mode0 = mode, plan = App.block === 'words';     // the daily plan's word block keeps its own mix: due cards + 10 new
-  const fits = {karten: () => true, artikel: v => v.article, plural: v => v.article && pluralOf(v)}[mode] || (v => v.en && v.pos !== 'number');
+  const fits = W_FITS[mode] || W_FITS.schreiben;
   let q;
   if (mode === 'extra'){ q = shuffle(newExtras(k)).slice(0, 10); mode = 'karten'; }
   else if (plan && mode === 'karten') q = [...dueCards().map(id => VOC[id]), ...shuffle(newCards(k)).slice(0, 10)];
@@ -1379,7 +1392,7 @@ function plOptions(v){
   return shuffle([right, ...shuffle(cand).slice(0, 3)]);
 }
 function vNouns(m, k){
-  const q = wpWords(k, v => ['der', 'die', 'das'].includes(v.article));
+  const q = wpWords(k, W_FITS.nomen);
   if (!q.length){ m.innerHTML = `<p class="back"><a href="#k/${k}/woerter">← Words</a><span></span></p><section class="card fin"><h2>Nothing to practise</h2><p>All nouns in the topics you chose are learned and not due yet.</p><a class="btn pri" href="#k/${k}/woerter">Choose All words or other topics</a></section>`; return; }
   let i = 0, step = 0, right = 0, total = 0, okAll = true;
   const steps = v => ['art', ...(pluralOf(v) && v.number !== 'Sg' ? ['pl'] : []), ...(v.fem ? ['fem'] : v.masc ? ['masc'] : []), 'sum'];
