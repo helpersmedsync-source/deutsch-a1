@@ -352,7 +352,7 @@ ts-fsrs/dist/index.mjs:
 'use strict';
 let DATA = null;
 const FB = {"apiKey":"AIzaSyDV_DBWgICkiSgg_vLsa_QqpRRkSRx_GRo","authDomain":"deutsch-fb68a.firebaseapp.com","projectId":"deutsch-fb68a","storageBucket":"deutsch-fb68a.firebasestorage.app","messagingSenderId":"860383033303","appId":"1:860383033303:web:47ca4e8be8bd1b551b7d92"}
-, ENC = {"salt": "lPPmeko4l2yZGc9Vwjwdpg==", "iter": 310000, "v": "7273a91eac"};   // ENC set = content and media are encrypted (published build)
+, ENC = {"salt": "lPPmeko4l2yZGc9Vwjwdpg==", "iter": 310000, "v": "a88e4987a3"};   // ENC set = content and media are encrypted (published build)
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const DAYMS = 86400000;
@@ -962,6 +962,9 @@ R.memory = ex => {
   }};
 };
 
+/* when the book's recording is missing or from an older edition, the app reads the text aloud instead (ex.listen: [{label, text}]) */
+const listenHTML = ex => ex.listen ? `<div class="listen"><p class="hint">${esc(ex.listen_note || 'The recording for this page is missing, so the app reads it to you: tap 🔊.')}</p><div class="lr">${ex.listen.map(l => `<button type="button" class="chip say" data-say="${esc(l.text)}">🔊 ${esc(l.label)}</button>`).join('')}</div></div>` : '';
+
 /* the player around a renderer: header, audio, page image, check, feedback */
 function exercisePlayer(ex, host, onDone){
   const r = (R[ex.type] || R.open_writing)(ex);
@@ -974,7 +977,7 @@ function exercisePlayer(ex, host, onDone){
     ${ex.tracks && ex.tracks.length && !segs.length ? '<span class="warn">Audio for this exercise is missing from the Drive</span>' : ''}${ex.substitute && segs.length ? '<span class="note">Audio from the Kursbuch (same content)</span>' : ''}
     ${ex.film ? ex.film.map(n => filmOf(n) ? `<button type="button" class="btn" data-act="film" data-s="${n}">▶ Watch scene ${n}</button>` : `<span class="note">Film: scene ${n} (video not added yet)</span>`).join('') : ''}
     ${ex.page ? `<button type="button" class="btn gh" data-act="page">Show book page</button>` : ''}</div></header>
-    <div class="exb">${r.html}</div>
+    <div class="exb">${listenHTML(ex)}${r.html}</div>
     <footer class="exf"><button type="button" class="btn pri" data-act="check">${r.selfrated ? 'Done' : 'Check'}</button><div class="fb" role="status" aria-live="polite"></div></footer></article>`;
   const root = $('.exb', host);
   wireCommon(root); if (r.wire) r.wire(root);
