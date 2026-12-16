@@ -164,6 +164,7 @@ p.back{display:flex;justify-content:space-between;align-items:center;font-size:.
 .tag{display:block;margin-top:.35rem;font-size:.9rem;color:var(--ink2)}
 .it{display:grid;grid-template-columns:2rem 1fr;gap:.4rem;margin:.7rem 0;align-items:start}
 .it.pm{grid-template-columns:minmax(7rem,40%) 1fr;align-items:center}
+.it.ow{grid-template-columns:1fr;gap:.25rem}.it.ow .n{font:600 .95rem/1.4 var(--f-text);padding-top:0}
 .n{font:700 1rem var(--f-display);color:var(--ink2);padding-top:.35rem}
 .ln{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .5rem;padding:.15rem 0}
 .spk{width:1rem;color:var(--ink2);flex:none}
@@ -353,7 +354,7 @@ ts-fsrs/dist/index.mjs:
 'use strict';
 let DATA = null;
 const FB = {"apiKey":"AIzaSyDV_DBWgICkiSgg_vLsa_QqpRRkSRx_GRo","authDomain":"deutsch-fb68a.firebaseapp.com","projectId":"deutsch-fb68a","storageBucket":"deutsch-fb68a.firebasestorage.app","messagingSenderId":"860383033303","appId":"1:860383033303:web:47ca4e8be8bd1b551b7d92"}
-, ENC = {"salt": "lPPmeko4l2yZGc9Vwjwdpg==", "iter": 310000, "v": "fca210d962"};   // ENC set = content and media are encrypted (published build)
+, ENC = {"salt": "lPPmeko4l2yZGc9Vwjwdpg==", "iter": 310000, "v": "2503dc35d7"};   // ENC set = content and media are encrypted (published build)
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const DAYMS = 86400000;
@@ -915,8 +916,10 @@ R.open_speaking = ex => ({
 });
 R.open_writing = ex => {
   const n = ex.prompts ? ex.prompts.length : ex.model && ex.check ? 5 : 1;
-  return {html: (ex.reading ? `<blockquote class="read">${esc(ex.reading)}</blockquote>` : '') + (ex.example ? exampleHTML(ex.example) : '') + (ex.tip ? `<p class="tip">${esc(ex.tip)}</p>` : '') + (ex.word_boxes ? `<div class="wb">${ex.word_boxes.map(b => `<div class="bank">${b.map(w => `<button type="button" class="chip" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>`).join('')}</div>` : '') +
-    Array.from({length: n}, (_, i) => `<div class="it"><span class="n">${ex.prompts ? esc(ex.prompts[i]) : i + 1}</span><input class="gap free" data-want="" placeholder="…" autocapitalize="sentences" spellcheck="false"></div>`).join('') +
+  const chips = b => `<div class="bank">${b.map(w => `<button type="button" class="chip" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>`;
+  return {html: readingHTML(ex.reading) + (ex.example ? exampleHTML(ex.example) : '') + (ex.tip ? `<p class="tip">${esc(ex.tip)}</p>` : '') + (ex.solo ? `<p class="hint">${esc(ex.solo)}</p>` : '') +
+    (ex.word_boxes ? `<div class="wb">${ex.word_boxes.map(chips).join('')}</div>` : '') + (ex.phrases ? chips(ex.phrases) : '') +
+    Array.from({length: n}, (_, i) => `<div class="it${ex.prompts && ex.prompts[i].length > 4 ? ' ow' : ''}"><span class="n">${ex.prompts ? esc(ex.prompts[i]) : i + 1}</span><input class="gap free" data-want="" placeholder="…" autocapitalize="sentences" spellcheck="false"></div>`).join('') +
     (ex.model ? `<details class="model"><summary>Show model answer</summary>${ex.model.map(m => `<p>${esc(m)}</p>`).join('')}</details>` : ''),
     check(root){
       const o = {score: 0, total: 0, wrong: []}, ins = $$('input.free', root).filter(i => i.value.trim());
