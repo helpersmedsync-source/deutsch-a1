@@ -167,6 +167,7 @@ p.back{display:flex;justify-content:space-between;align-items:center;font-size:.
 .n{font:700 1rem var(--f-display);color:var(--ink2);padding-top:.35rem}
 .ln{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .5rem;padding:.15rem 0}
 .spk{width:1rem;color:var(--ink2);flex:none}
+.spk.nm{width:auto;min-width:1rem;margin-right:.35rem;font-weight:600}
 .w{font-weight:700;margin-right:.4rem}
 input.gap,select.pick{font:400 1.05rem var(--f-text);border:0;border-bottom:2px solid var(--ink);background:var(--paper);border-radius:6px 6px 0 0;padding:.35rem .45rem;min-height:40px;color:var(--ink);max-width:100%}
 input.gap.free{width:100%;margin:.3rem 0}
@@ -352,7 +353,7 @@ ts-fsrs/dist/index.mjs:
 'use strict';
 let DATA = null;
 const FB = {"apiKey":"AIzaSyDV_DBWgICkiSgg_vLsa_QqpRRkSRx_GRo","authDomain":"deutsch-fb68a.firebaseapp.com","projectId":"deutsch-fb68a","storageBucket":"deutsch-fb68a.firebasestorage.app","messagingSenderId":"860383033303","appId":"1:860383033303:web:47ca4e8be8bd1b551b7d92"}
-, ENC = {"salt": "lPPmeko4l2yZGc9Vwjwdpg==", "iter": 310000, "v": "a88e4987a3"};   // ENC set = content and media are encrypted (published build)
+, ENC = {"salt": "lPPmeko4l2yZGc9Vwjwdpg==", "iter": 310000, "v": "fca210d962"};   // ENC set = content and media are encrypted (published build)
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const DAYMS = 86400000;
@@ -662,7 +663,7 @@ function gaps(text){
     .replace(/\{\{(.+?)\}\}/g, (_, w) => { const want = w.replace(/&#39;/g, "'").replace(/&amp;/g, '&'); const n = Math.max(4, want.split('|')[0].length + 1); return `<input class="gap" data-want="${esc(want)}" size="${n}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="gap">`; })
     .replace(/\[\[(.+?)\]\]/g, (_, opts) => `<span class="ich" role="radiogroup">${opts.split('|').map(o => `<button type="button" class="opt" data-ok="${o.startsWith('*') ? 1 : 0}">${o.replace(/^\*/, '')}</button>`).join('')}</span>`);
 }
-const lineHTML = l => `<div class="ln">${l.speaker ? `<span class="spk" aria-hidden="true">${SPK[l.speaker] || '·'}</span>` : '<span class="spk"></span>'}<span>${gaps(l.text)}</span></div>`;
+const lineHTML = l => `<div class="ln">${l.speaker ? (SPK[l.speaker] ? `<span class="spk" aria-hidden="true">${SPK[l.speaker]}</span>` : `<span class="spk nm">${esc(l.speaker)}:</span>`) : '<span class="spk"></span>'}<span>${gaps(l.text)}</span></div>`;
 const bankHTML = b => b && b.length ? `<div class="bank" aria-label="Wörter">${b.map(w => `<button type="button" class="chip" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>` : '';
 const sayBtn = w => w ? `<button type="button" class="ib say" data-say="${esc(w)}" aria-label="Listen">🔊</button>` : '';
 const readingHTML = r => !r ? '' : Array.isArray(r) ? `<div class="read">${r.map(p => `<p>${esc(p)}</p>`).join('')}</div>` : `<blockquote class="read">${esc(r)}</blockquote>`;
@@ -855,7 +856,7 @@ R.categorize = ex => {
 };
 R.picture_match = ex => {
   const opts = ['', ...ex.bank];
-  const label = it => ex.match_style === 'lettered' || ex.match_style === 'map' ? esc(it.n) : `Bild ${esc(it.n)}`;
+  const label = it => ex.match_style === 'lettered' || ex.match_style === 'map' || !/^([A-Z]|\d{1,2})(\s|\(|$)/.test(String(it.n)) ? esc(it.n) : `Bild ${esc(it.n)}`;
   return {html: readingHTML(ex.reading) + exampleHTML(ex.example) + (ex.prompt ? `<p class="exmp">${esc(ex.prompt)}</p>` : '') + (ex.tip ? `<p class="tip">${esc(ex.tip)}</p>` : '') +
     ex.items.map((it, i) => `<div class="it pm"><span class="n">${label(it)}</span><select class="pick" data-want="${esc(it.answer)}" aria-label="${label(it)}">${opts.map(o => `<option value="${esc(o)}">${o ? esc(o) : '—'}</option>`).join('')}</select></div>`).join(''),
     check(root){ const o = {score: 0, total: 0, wrong: []}; $$('select.pick', root).forEach(s => { o.total++; const ok = s.value === s.dataset.want; s.classList.add(ok ? 'ok' : 'no'); if (ok) o.score++; else o.wrong.push({given: s.value, want: s.dataset.want, tag: 'other', el: s}); }); return o; }};
