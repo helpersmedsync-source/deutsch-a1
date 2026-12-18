@@ -354,7 +354,7 @@ ts-fsrs/dist/index.mjs:
 'use strict';
 let DATA = null;
 const FB = {"apiKey":"AIzaSyDV_DBWgICkiSgg_vLsa_QqpRRkSRx_GRo","authDomain":"deutsch-fb68a.firebaseapp.com","projectId":"deutsch-fb68a","storageBucket":"deutsch-fb68a.firebasestorage.app","messagingSenderId":"860383033303","appId":"1:860383033303:web:47ca4e8be8bd1b551b7d92"}
-, ENC = {"salt": "lPPmeko4l2yZGc9Vwjwdpg==", "iter": 310000, "v": "6eba557665"};   // ENC set = content and media are encrypted (published build)
+, ENC = {"salt": "lPPmeko4l2yZGc9Vwjwdpg==", "iter": 310000, "v": "e61fb75971"};   // ENC set = content and media are encrypted (published build)
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const DAYMS = 86400000;
@@ -849,10 +849,12 @@ R.ordering = ex => ({
     return o;
   }
 });
+/* stable shuffle: same order every time for one exercise, so sorted answer lists don't give the answers away */
+const mixed = (arr, seed) => { let h = 2166136261; for (const c of String(seed)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; const j = (h >>> 0) % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 R.categorize = ex => {
   const labels = ex.categories.map(c => c.label);
   return {html: (ex.prompt ? `<p class="exmp">${esc(ex.prompt)}</p>` : '') + (ex.tip ? `<p class="tip">${esc(ex.tip)}</p>` : '') + readingHTML(ex.reading) +
-    ex.bank.map(w => `<div class="it cat"><div class="ln"><span class="w">${esc(w)}</span><span class="ich">${labels.map(l => `<button type="button" class="opt" data-ok="${ex.categories.find(c => c.label === l).answers.includes(w) ? 1 : 0}">${esc(l)}</button>`).join('')}</span></div></div>`).join(''),
+    mixed(ex.bank, ex.id).map(w => `<div class="it cat"><div class="ln"><span class="w">${esc(w)}</span><span class="ich">${labels.map(l => `<button type="button" class="opt" data-ok="${ex.categories.find(c => c.label === l).answers.includes(w) ? 1 : 0}">${esc(l)}</button>`).join('')}</span></div></div>`).join(''),
     check(root){ const o = {score: 0, total: 0, wrong: []}; markChoices(root, o); return o; }};
 };
 R.picture_match = ex => {
@@ -867,7 +869,7 @@ R.choice = ex => ({
   check(root){ const o = {score: 0, total: 0, wrong: []}; markChoices(root, o); return o; }
 });
 R.multi_choice = ex => ({
-  html: readingHTML(ex.reading) + (ex.tip ? `<p class="tip">${esc(ex.tip)}</p>` : '') + `<p class="hint">Tap every correct answer.</p><div class="bank">${ex.options.map(op => `<button type="button" class="chip tog" data-ok="${ex.answers.includes(op) ? 1 : 0}">${esc(op)}</button>`).join('')}</div>`,
+  html: readingHTML(ex.reading) + (ex.tip ? `<p class="tip">${esc(ex.tip)}</p>` : '') + `<p class="hint">Tap every correct answer.</p><div class="bank">${mixed(ex.options, ex.id).map(op => `<button type="button" class="chip tog" data-ok="${ex.answers.includes(op) ? 1 : 0}">${esc(op)}</button>`).join('')}</div>`,
   wire(root){ root.addEventListener('click', e => { const c = e.target.closest('.tog'); if (c && !c.closest('.done')) c.classList.toggle('sel'); }); },
   check(root){ const o = {score: 0, total: 0, wrong: []}; $$('.tog', root).forEach(c => { o.total++; const ok = c.classList.contains('sel') === (c.dataset.ok === '1'); c.classList.add(ok ? 'ok' : 'no'); if (ok) o.score++; else o.wrong.push({given: c.classList.contains('sel') ? 'chosen' : 'not chosen', want: c.dataset.ok === '1' ? c.textContent + ' ✓' : c.textContent + ' ✗', tag: 'other', el: c}); }); return o; }
 });
