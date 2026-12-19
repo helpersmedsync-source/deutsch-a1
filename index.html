@@ -187,7 +187,7 @@ input.ok,select.ok{border-color:var(--ok);background:#e6f4ec}input.no,select.no{
 .ord{display:flex;gap:.6rem;align-items:center;width:100%;text-align:left;font:400 1rem var(--f-text);background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:.5rem .7rem;margin:.3rem 0;min-height:44px;cursor:pointer;color:var(--ink)}
 .ord .pos{flex:none;width:1.8rem;height:1.8rem;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-weight:700}
 .ord.fixed{opacity:.7}.ord.ok{border-color:var(--ok)}.ord.no{border-color:var(--no)}
-.tbl-wrap{overflow-x:auto}.tbl{border-collapse:collapse;min-width:100%;font-size:.95rem}
+.tbl-wrap{overflow-x:auto;position:relative}.tbl{border-collapse:collapse;min-width:100%;font-size:.95rem}
 .tbl th,.tbl td{border:1px solid var(--line);padding:.35rem .5rem;text-align:left;vertical-align:top}
 .tbl thead th{background:var(--paper)}
 .tbl input.gap{width:100%;min-width:5rem}
@@ -308,6 +308,43 @@ h4.vt{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin:1.6rem 0 .
 .wsel .btn.pri .cnt{background:#fff;color:var(--red)}
 .wsel .btn.zero{opacity:.45}
 .wsel .sub2{margin:.55rem 0 .3rem;font-size:.9rem;color:var(--ink2)}.wsel .sub2 small{margin-left:.3rem}
+
+/* ---------- Grammar reference (#g) ---------- */
+.gidx{list-style:none;margin:0 0 1rem;padding:0;display:flex;flex-wrap:wrap;gap:.4rem}
+.gidx a{display:inline-flex;align-items:baseline;gap:.35rem;min-height:44px;padding:.45rem .8rem;border:1px solid var(--line);border-radius:999px;background:var(--card);text-decoration:none;font:600 1.15rem var(--f-display)}
+.gidx small{font:400 .8rem var(--f-text);color:var(--ink2)}
+.gsec{scroll-margin-top:5rem;margin-top:1.4rem}.gsec>h3{border-bottom:2px solid var(--ink);padding-bottom:.2rem}
+.gsec .gx{display:flex;align-items:center;gap:.2rem;margin:.2rem 0}.gsec .gx .ib{min-height:36px;min-width:36px;font-size:1.05rem;flex:none}
+.aux-ist{color:var(--red);font-weight:700}
+.seg .btn.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.vfil{margin:1rem 0 .6rem}.vfil .cnt{font-size:.8rem;opacity:.7}
+.vq{width:100%;max-width:26rem;margin:0 0 .8rem}
+.vtab th:first-child{white-space:nowrap}.vtab td:nth-child(3){white-space:nowrap}.vtab td:last-child{padding:0;text-align:center;width:44px}
+.vtab tr.kn th:first-child{box-shadow:inset 4px 0 var(--ok)}.vtab .sep{color:var(--ink2)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.wgl{display:flex;flex-wrap:wrap;gap:.35rem;margin:.4rem 0}.wgl .chip{border-style:solid;border-color:var(--line);background:var(--card)}
+.tools{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+@media (max-width:640px){ .vtab td:nth-child(4){font-size:.85rem} }
+
+/* ---------- exam parts: notices, small ads, play limits ---------- */
+.sign{border:2px solid var(--ink);border-radius:6px;background:var(--goldsoft);padding:.6rem .8rem;margin:.1rem 0 .5rem;line-height:1.45;max-width:34rem}
+.ads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin:.1rem 0 .5rem}
+.ad{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:.5rem .7rem;font-size:.92rem;line-height:1.4}
+.ad b{display:inline-grid;place-items:center;width:1.5rem;height:1.5rem;margin-right:.4rem;border-radius:50%;background:var(--ink);color:var(--paper);font-size:.85rem}
+.ib.dlg.used,.chip.used{opacity:.35;cursor:not-allowed}
+.pts{margin:.4rem 0 0;font-size:.95rem}
+@media (max-width:640px){ .ads{grid-template-columns:1fr} }
+
+/* ---------- #exam ---------- */
+.exams{display:grid;gap:1rem;margin:1rem 0}
+.exam.card{text-align:left}.exam h2{margin:0}.exam h3{margin:1rem 0 .4rem}.exam .go{margin:1rem 0 0}
+.btn .bpl{width:1.3rem;height:1.3rem;fill:currentColor}
+a.goal{cursor:pointer}a.goal:focus-visible{outline:3px solid var(--gold)}
+@media (min-width:1000px){ .exams{grid-template-columns:1fr 1fr} }
+.it.fm{grid-template-columns:minmax(6rem,15rem) 1fr;align-items:center}.it.fm .n{font:600 .95rem/1.35 var(--f-text);padding-top:0}
+@media (max-width:640px){ .it.fm{grid-template-columns:1fr;gap:.2rem} }
+/* five menu items on a phone: the brand gives way (Today is the same link) */
+@media (max-width:480px){ .top .brand{display:none} .top nav{flex:1;justify-content:space-between;gap:0} .top nav a{padding:.4rem .32rem;font-size:1.05rem} }
 </style>
 </head><body>
 <div id="app"></div>
@@ -354,7 +391,7 @@ ts-fsrs/dist/index.mjs:
 'use strict';
 let DATA = null;
 const FB = {"apiKey":"AIzaSyDV_DBWgICkiSgg_vLsa_QqpRRkSRx_GRo","authDomain":"deutsch-fb68a.firebaseapp.com","projectId":"deutsch-fb68a","storageBucket":"deutsch-fb68a.firebasestorage.app","messagingSenderId":"860383033303","appId":"1:860383033303:web:47ca4e8be8bd1b551b7d92"}
-, ENC = {"salt": "lPPmeko4l2yZGc9Vwjwdpg==", "iter": 310000, "v": "e61fb75971"};   // ENC set = content and media are encrypted (published build)
+, ENC = {"salt": "lPPmeko4l2yZGc9Vwjwdpg==", "iter": 310000, "v": "2a680b4c7c"};   // ENC set = content and media are encrypted (published build)
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const DAYMS = 86400000;
@@ -367,7 +404,7 @@ function setData(d){
   VOC = Object.fromEntries(d.vocab.map(v => [v.id, v]));
   TRK = Object.fromEntries(d.tracks.map(t => [t.book + ':' + t.id, t]));
   KAP = Object.fromEntries(d.kapitel.map(k => [k.n, k]));
-  AVAILABLE = [...new Set([...d.exercises, ...d.vocab, ...d.tracks].map(e => e.kapitel))].sort((a, b) => a - b);
+  AVAILABLE = [...new Set([...d.exercises, ...d.vocab, ...d.tracks].map(e => e.kapitel))].filter(k => k > 0).sort((a, b) => a - b);   // kapitel 0 = the practice exams
 }
 if (DATA) setData(DATA);
 
@@ -405,7 +442,7 @@ const Vault = {
 /* ---------- progress: one object, one key, merged as a union ---------- */
 const Prog = {
   key: 'yousef.de-a1.v1', subs: [],
-  data: {v: 1, t: 0, ex: {}, fc: {}, err: [], days: {}, xp: 0, kap: 1, tl: {}, set: {min: 60}, base: null},
+  data: {v: 1, t: 0, ex: {}, fc: {}, err: [], days: {}, xp: 0, kap: 1, tl: {}, set: {min: 60}, base: null, pz: {}},
   load(){ try { const d = JSON.parse(localStorage.getItem(this.key)); if (d && d.v === 1) this.data = Object.assign(this.data, d); } catch (e){} },
   save(){ this.data.t = Date.now(); try { localStorage.setItem(this.key, JSON.stringify(this.data)); } catch (e){} this.subs.forEach(f => f()); },
   exDone(id, score, total){
@@ -430,6 +467,7 @@ const Prog = {
     for (const e of R.err || []) if (!seen.has(e.t + e.ex)){ L.err.push(e); ch = true; }
     for (const d in R.days || {}){ const a = L.days[d] || {m: 0, xp: 0}, b = R.days[d]; if (b.m > a.m || b.xp > a.xp){ L.days[d] = {m: Math.max(a.m, b.m), xp: Math.max(a.xp, b.xp)}; ch = true; } }
     for (const k in R.tl || {}) if (!L.tl[k]){ L.tl[k] = R.tl[k]; ch = true; }
+    L.pz = L.pz || {}; for (const k in R.pz || {}){ const a = L.pz[k], b = R.pz[k]; if (!a || (b[2] || 0) > (a[2] || 0)){ L.pz[k] = b; ch = true; } }   // Partizip II drill: newest result per verb
     if ((R.xp || 0) > L.xp){ L.xp = R.xp; ch = true; }
     const A = L.today, B = R.today;                            // today's plan: newest day wins, ticks are pooled
     if (B && (!A || B.d > A.d)){ L.today = B; ch = true; }
@@ -570,6 +608,13 @@ const deVoice = () => { try { const vs = speechSynthesis.getVoices().filter(v =>
 const utter = t => { const u = new SpeechSynthesisUtterance(t); u.lang = 'de-DE'; u.rate = 0.85; const v = deVoice(); if (v) u.voice = v; return u; };
 const tts = t => { try { speechSynthesis.cancel(); speechSynthesis.speak(utter(t)); } catch (e){} };
 const ttsSeq = list => { try { speechSynthesis.cancel(); list.filter(Boolean).forEach(t => speechSynthesis.speak(utter(t))); } catch (e){} };
+/* a dialogue: speaker B gets a second German voice if the device has one (else a higher pitch), C a lower pitch; a short pause between turns */
+const ttsDlg = lines => { try {
+  speechSynthesis.cancel();
+  const vs = speechSynthesis.getVoices().filter(v => /^de(-|_|$)/i.test(v.lang)), a = deVoice();
+  const b = vs.find(v => v !== a && /markus|yannick|martin|viktor|hans|stefan|reed|eddy|rocko/i.test(v.name)) || vs.find(v => v !== a && !/compact/i.test(v.name)) || null;
+  lines.forEach(([sp, t]) => { const u = utter(t); if (sp === 'B'){ if (b) u.voice = b; else u.pitch = 1.35; } else if (sp === 'C') u.pitch = 0.75; speechSynthesis.speak(u); const gap = utter(' '); gap.volume = 0; gap.rate = 2; speechSynthesis.speak(gap); });
+} catch (e){} };
 const autoSpeak = () => Prog.data.set.speak !== false;
 addEventListener('pointerdown', function unlockSpeech(){ removeEventListener('pointerdown', unlockSpeech); try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e){} }, {once: true});
 
@@ -629,6 +674,8 @@ const TAGS = {
   article: ['Article', 'Learn every noun with its article: der (masculine), die (feminine), das (neuter).'],
   ending: ['Verb ending', 'The ending follows the person: ich -e, du -st, er/sie -t, wir/Sie/sie -en. sein is irregular: bin, bist, ist, sind.'],
   order: ['Word order', 'The verb is the second element: Ich wohne in Berlin. / Wo wohnst du?'],
+  aux: ['haben or sein', 'Perfekt with sein for movement from A to B (fahren, gehen, kommen, fliegen) and for bleiben, passieren, werden, sein. Everything else takes haben.'],
+  partizip: ['Partizip II', 'Regular: ge…t (gemacht). Irregular: ge…en, often with a new vowel (getrunken). Separable: prefix + ge (angerufen). be-, ver-, er- … and -ieren: no ge- (bekommen, studiert).'],
   other: ['Other', 'Compare your answer with the correct one.'],
   empty: ['Not answered', '']
 };
@@ -688,6 +735,9 @@ function wireCommon(root){
   let last = null;
   root.addEventListener('focusin', e => { if (e.target.matches('input.gap, input.free, textarea')) last = e.target; });
   root.addEventListener('click', e => {
+    const lim = e.target.closest('[data-max]');
+    if (lim && !lim.closest('.done')){ const n = (+lim.dataset.n || 0) + 1; lim.dataset.n = n; if (n >= +lim.dataset.max){ lim.disabled = true; lim.classList.add('used'); if (lim.classList.contains('ib')) lim.setAttribute('aria-label', 'Played'); else lim.insertAdjacentHTML('beforeend', ' <small>played</small>'); } }
+    const d = e.target.closest('.dlg'); if (d){ const host = root.closest('[data-ex]'), ex = host && EX[host.dataset.ex], l = ex && ex.listen[+d.dataset.dlg]; if (l) l.lines ? ttsDlg(l.lines) : tts(l.text); return; }
     const s = e.target.closest('.say'); if (s){ tts(s.dataset.say); return; }
     const o = e.target.closest('.opt');
     if (o && !o.closest('.done')){ $$('.opt', o.parentNode).forEach(x => x.classList.remove('sel')); o.classList.add('sel'); }
@@ -820,7 +870,7 @@ R.word_search = ex => {
 R.gap_fill = ex => {
   const fmt = fmtOf(ex);
   const html = readingHTML(ex.reading) + bankHTML(ex.bank) + exampleHTML(ex.example) + (ex.levels ? `<details class="lvl"><summary>Help (version A)</summary><p>${esc(ex.levels.A)}</p></details>` : '') +
-    ex.items.map(it => `<div class="it"><span class="n">${esc(it.n)}</span><div>${sayBtn(it.say)}${it.lines.map(lineHTML).join('')}</div></div>`).join('') + (ex.tip ? `<p class="tip">${esc(ex.tip)}</p>` : '');
+    ex.items.map(it => `<div class="it${String(it.n).length > 4 ? ' fm' : ''}"><span class="n">${esc(it.n)}</span><div>${sayBtn(it.say)}${it.lines.map(lineHTML).join('')}</div></div>`).join('') + (ex.tip ? `<p class="tip">${esc(ex.tip)}</p>` : '');
   return {html, check(root){ const o = {score: 0, total: 0, wrong: []}; $$('input.gap', root).forEach(i => markGap(i, fmt, o)); markChoices(root, o); return o; }};
 };
 R.inline_choice = ex => ({html: exampleHTML(ex.example) + ex.items.map(it => `<div class="it"><span class="n">${esc(it.n)}</span><div>${it.lines.map(lineHTML).join('')}</div></div>`).join('') + (ex.tip ? `<p class="tip">${esc(ex.tip)}</p>` : ''),
@@ -865,7 +915,7 @@ R.picture_match = ex => {
     check(root){ const o = {score: 0, total: 0, wrong: []}; $$('select.pick', root).forEach(s => { o.total++; const ok = s.value === s.dataset.want; s.classList.add(ok ? 'ok' : 'no'); if (ok) o.score++; else o.wrong.push({given: s.value, want: s.dataset.want, tag: 'other', el: s}); }); return o; }};
 };
 R.choice = ex => ({
-  html: readingHTML(ex.reading) + (ex.tip ? `<p class="tip">${esc(ex.tip)}</p>` : '') + exampleHTML(ex.example) + ex.items.map(it => `<div class="it"><span class="n">${esc(it.n)}</span><div class="ln">${it.track ? `<button type="button" class="ib" data-act="playone" data-t="${esc(it.track)}" aria-label="Play">▶</button>` : ''}${sayBtn(it.say)}${it.prompt ? `<span class="w">${esc(it.prompt).replace(/\n/g, '<br>')}</span>` : ''}<span class="ich">${it.options.map(op => `<button type="button" class="opt" data-ok="${op === it.answer || (it.also || []).includes(op) ? 1 : 0}">${esc(op)}</button>`).join('')}</span></div></div>`).join(''),
+  html: readingHTML(ex.reading) + (ex.tip ? `<p class="tip">${esc(ex.tip)}</p>` : '') + exampleHTML(ex.example) + ex.items.map(it => `<div class="it"><span class="n">${esc(it.n)}</span>${it.sign || it.ads ? '<div>' : ''}${it.sign ? `<div class="sign">${esc(it.sign).replace(/\n/g, '<br>')}</div>` : ''}<div class="ln">${it.track ? `<button type="button" class="ib" data-act="playone" data-t="${esc(it.track)}" aria-label="Play">▶</button>` : ''}${it.listen != null ? `<button type="button" class="ib dlg" data-dlg="${it.listen}"${ex.listen_max ? ` data-max="${ex.listen_max}"` : ''} aria-label="Listen to text ${esc(it.n)}">🔊</button>` : ''}${sayBtn(it.say)}${it.prompt ? `<span class="w">${esc(it.prompt).replace(/\n/g, '<br>')}</span>` : ''}<span class="ich">${it.options.map(op => `<button type="button" class="opt" data-ok="${op === it.answer || (it.also || []).includes(op) ? 1 : 0}">${esc(op)}</button>`).join('')}</span></div>${it.ads ? `<div class="ads">${it.ads.map((a, k) => { const [h, ...r] = a.split('\n'); return `<div class="ad"><b>${'ab'[k]}</b><strong>${esc(h)}</strong>${r.map(x => '<br>' + esc(x)).join('')}</div>`; }).join('')}</div>` : ''}${it.sign || it.ads ? '</div>' : ''}</div>`).join(''),
   check(root){ const o = {score: 0, total: 0, wrong: []}; markChoices(root, o); return o; }
 });
 R.multi_choice = ex => ({
@@ -969,15 +1019,22 @@ R.memory = ex => {
 };
 
 /* when the book's recording is missing or from an older edition, the app reads the text aloud instead (ex.listen: [{label, text}]) */
-const listenHTML = ex => ex.listen ? `<div class="listen"><p class="hint">${esc(ex.listen_note || 'The recording for this page is missing, so the app reads it to you: tap 🔊.')}</p><div class="lr">${ex.listen.map(l => `<button type="button" class="chip say" data-say="${esc(l.text)}">🔊 ${esc(l.label)}</button>`).join('')}</div></div>` : '';
+const listenText = l => l.lines ? l.lines.map(x => x[1]).join(' ') : l.text;
+const listenHTML = ex => ex.listen ? `<div class="listen"><p class="hint">${esc(ex.listen_note || 'The recording for this page is missing, so the app reads it to you: tap 🔊.')}</p>${ex.listen_inline ? '' : `<div class="lr">${ex.listen.map((l, i) => l.lines
+  ? `<button type="button" class="chip dlg" data-dlg="${i}"${ex.listen_max ? ` data-max="${ex.listen_max}"` : ''}>🔊 ${esc(l.label)}</button>`
+  : `<button type="button" class="chip say" data-say="${esc(l.text)}"${ex.listen_max ? ` data-max="${ex.listen_max}"` : ''}>🔊 ${esc(l.label)}</button>`).join('')}</div>`}</div>` : '';
+/* after checking: what the app voice said, so he can read along */
+const listenTrans = ex => ex.listen ? `<details class="trans"><summary>Transcript</summary>${ex.listen.map(l => `<p><b>${esc(l.label)}</b></p>${l.lines ? l.lines.map(([sp, t]) => `<p>${SPK[sp] ? SPK[sp] + ' ' : ''}${esc(t)}</p>`).join('') : `<p>${esc(l.text)}</p>`}`).join('<hr>')}</details>` : '';
 
 /* the player around a renderer: header, audio, page image, check, feedback */
 function exercisePlayer(ex, host, onDone){
   const r = (R[ex.type] || R.open_writing)(ex);
   const segs = (ex.tracks || []).map(id => ({id, seg: Player.resolve(ex.book, id, ex.substitute)})).filter(s => s.seg);
   const book = ex.book === 'KB' ? 'Kursbuch' : 'Übungsbuch';
-  host.innerHTML = `<article class="ex" data-lenis-prevent>
-    <header class="exh"><div class="crumb">${book}, ${ex.plattform ? 'Plattform ' + ex.plattform : 'chapter ' + ex.kapitel}, exercise ${esc(ex.aufgabe)}${ex.printed_page ? `, page ${ex.printed_page}` : ''}</div>
+  const crumb = ex.book === 'EX' ? `Goethe A1 practice exam ${ex.exam}: ${esc(ex.part)}, exercise ${esc(ex.aufgabe)}${ex.time ? ` · about ${ex.time} min` : ''}`
+    : `${book}, ${ex.plattform ? 'Plattform ' + ex.plattform : 'chapter ' + ex.kapitel}, exercise ${esc(ex.aufgabe)}${ex.printed_page ? `, page ${ex.printed_page}` : ''}`;
+  host.innerHTML = `<article class="ex" data-lenis-prevent data-ex="${esc(ex.id)}">
+    <header class="exh"><div class="crumb">${crumb}</div>
     <h2>${esc(ex.instructions)}</h2>${ex.instructions_en ? `<p class="ins-en">${esc(ex.instructions_en)}</p>` : ''}
     <div class="tools">${segs.length ? `<button type="button" class="btn play" data-act="play">▶ Listen${segs.length > 1 ? ` (${segs.length})` : ''}</button><button type="button" class="btn gh" data-act="rate">${Player.rate === 1 ? '1×' : '0.75×'}</button>` : ''}
     ${ex.tracks && ex.tracks.length && !segs.length ? '<span class="warn">Audio for this exercise is missing from the Drive</span>' : ''}${ex.substitute && segs.length ? '<span class="note">Audio from the Kursbuch (same content)</span>' : ''}
@@ -1019,10 +1076,138 @@ function exercisePlayer(ex, host, onDone){
         fb.innerHTML = `<b>${res.score} / ${res.total} correct.</b> ${tags.map(t => `<span class="tag">${TAGS[t][0]}: ${TAGS[t][1]}</span>`).join('')}`;
         res.wrong.forEach(w => { if (w.el && w.el.matches('input')) { const s = document.createElement('span'); s.className = 'sol'; s.textContent = w.want; w.el.after(s); } });
       }
+      if (ex.listen) fb.insertAdjacentHTML('beforeend', listenTrans(ex));
+      if (ex.points) fb.insertAdjacentHTML('beforeend', `<p class="pts">${ex.selfrated_pts ? `Exam points: up to ${ex.points}. Compare with the model answer and be strict.` : `Exam points: <b>${Math.round(ex.points * res.score / Math.max(1, res.total) * 2) / 2} / ${ex.points}</b>`}</p>`);
       if (segs.length) fb.insertAdjacentHTML('beforeend', `<details class="trans"><summary>Transcript</summary>${segs.map(s => (TRK[(DATA.audio[ex.book + ':' + s.id] ? ex.book : (ex.substitute || {}).book) + ':' + s.id] || {lines: []}).lines.filter(l => l.text).map(l => `<p>${l.speaker ? SPK[l.speaker] + ' ' : ''}${esc(l.text)}</p>`).join('')).join('<hr>')}</details>`);
       pop(fb); b.textContent = 'Next'; b.dataset.state = 'next';
     }
   };
+}
+
+/* ---------- Grammar: the book's appendix as a reference, with a Partizip II drill ----------
+   #g/grammatik · #g/verben · #g/woerter · #g/kurs · #g/drill/<filter>/<type|say>[/<verb>] */
+const VF = {all: ['All', () => true], sep: ['Separable', v => v.tags.includes('sep')], insep: ['Inseparable', v => v.tags.includes('insep')],
+  irr: ['Irregular', v => v.tags.includes('irr') || v.tags.includes('special')], sein: ['With sein', v => v.aux === 'ist'], modal: ['Modal verbs', v => v.tags.includes('modal')]};
+const verbHTML = inf => esc(inf).replace('|', '<span class="sep">|</span>');
+const verbSay = v => `${v.inf.replace('|', '')}, ${v.er}, ${v.perf}`;
+const perfHTML = p => { const [a, ...r] = p.split(' '); return `<span class="aux-${a}">${a}</span> ${esc(r.join(' '))}`; };
+const sayW = w => w.replace(/^[\d.]+\s+/, '').replace(/\(Pl\.\)/g, '').replace(/[()]/g, '').replace(/,\s*[-¨]\S*/g, '').replace(/\s+[–/]\s+/g, ', ').trim();   // "der Arzt, ¨e – die Ärztin, -nen" → "der Arzt, die Ärztin"
+const pzKnown = v => { const s = (Prog.data.pz || {})[v.inf]; return s && s[3]; };
+
+function vRef(m, tab = 'grammatik'){
+  const A = DATA.anhang;
+  if (!A){ m.innerHTML = '<p class="hint">The grammar reference is not in this build.</p>'; return; }
+  if (tab === 'drill') return vVerbDrill(m);
+  const tabs = [['grammatik', 'Grammar'], ['verben', 'Verbs'], ['woerter', 'Word groups'], ['kurs', 'Classroom']];
+  m.innerHTML = `<h1>Grammar <small>the book’s appendix</small></h1><p class="hint">Everything from Kapitel 1–12 in one place. Tap 🔊 to hear a form.</p>
+    <nav class="tabs">${tabs.map(([t, n]) => `<a href="#g/${t}" class="${tab === t ? 'on' : ''}">${n}</a>`).join('')}</nav><section id="tab"></section>`;
+  const T = $('#tab', m);
+  if (tab === 'grammatik'){
+    T.innerHTML = `<ul class="gidx">${A.grammar.map(g => `<li><a href="#g/grammatik" data-jump="${g.id}">${esc(g.title)} <small>${esc(g.en)}</small></a></li>`).join('')}</ul>` +
+      A.grammar.map(g => `<section class="gsec" id="g-${g.id}"><h3>${esc(g.title)} <small>${esc(g.en)} · ${esc(g.k)}</small></h3>${g.parts.map(p => `<div class="gbox">${p.h ? `<h4>${esc(p.h)}</h4>` : ''}
+        ${p.table ? `<div class="tbl-wrap" data-lenis-prevent><table class="tbl"><thead><tr>${p.table.columns.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${p.table.rows.map(r => `<tr>${r.map((c, i) => i ? `<td>${esc(c)}</td>` : `<th>${esc(c)}</th>`).join('')}</tr>`).join('')}</tbody></table></div>` : ''}
+        ${(p.ex || []).map(x => `<p class="gx"><button type="button" class="ib say" data-say="${esc(x.replace(/\(.*?\)/g, ''))}" aria-label="Listen">🔊</button>${esc(x)}</p>`).join('')}${p.p ? `<p class="en">${esc(p.p)}</p>` : ''}</div>`).join('')}</section>`).join('');
+  }
+  if (tab === 'verben'){
+    let f = sessionStorage.getItem('vf') || 'all', q = '';
+    const known = A.verbs.filter(pzKnown).length;
+    T.innerHTML = `<p class="hint">${A.verbs.length} verbs from the book’s lists, with the er/sie/es form and the Perfekt. <span class="aux-ist">ist</span> marks the verbs that take sein.</p>
+      <div class="gbox tipbox"><h4>Practise the Perfekt</h4><p class="en">You know <b>${known}</b> of ${A.verbs.length} forms. A round is 10 verbs from the list you picked below, the ones you got wrong first.</p>
+        <p class="tools"><a class="btn pri" data-drill="type" href="#g/verben">Type the Perfekt</a><a class="btn" data-drill="say" href="#g/verben">Flashcards: say it</a></p></div>
+      <div class="seg vfil" role="group" aria-label="Which verbs">${Object.entries(VF).map(([k, [n, fn]]) => `<button type="button" class="btn sm${k === f ? ' on' : ''}" data-f="${k}">${n} <span class="cnt">${A.verbs.filter(fn).length}</span></button>`).join('')}</div>
+      <input class="gap free vq" type="search" placeholder="Find a verb (German or English) …" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Find a verb">
+      <div class="tbl-wrap" data-lenis-prevent><table class="tbl vtab"><thead><tr><th>Infinitiv</th><th>er/sie/es</th><th>Perfekt</th><th>English</th><th><span class="vh">Listen</span></th></tr></thead><tbody></tbody></table></div>`;
+    const paint = () => { const fn = VF[f][1], ql = q.trim().toLowerCase();
+      const list = A.verbs.filter(v => fn(v) && (!ql || v.inf.replace('|', '').toLowerCase().includes(ql) || v.en.toLowerCase().includes(ql)));
+      $('tbody', T).innerHTML = list.map(v => `<tr class="${pzKnown(v) ? 'kn' : ''}"><th>${verbHTML(v.inf)}</th><td>${esc(v.er)}</td><td>${perfHTML(v.perf)}</td><td>${esc(v.en)}</td><td><button type="button" class="ib say" data-say="${esc(verbSay(v))}" aria-label="Listen: ${esc(v.inf.replace('|', ''))}">🔊</button></td></tr>`).join('') || '<tr><td colspan="5">No verb found.</td></tr>'; };
+    paint();
+    T.addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b){ f = b.dataset.f; sessionStorage.setItem('vf', f); $$('[data-f]', T).forEach(x => x.classList.toggle('on', x === b)); paint(); }
+      const d = e.target.closest('[data-drill]'); if (d){ e.preventDefault(); App.go(`#g/drill/${f}/${d.dataset.drill}`); } });
+    $('.vq', T).oninput = e => { q = e.target.value; paint(); };
+  }
+  if (tab === 'woerter'){
+    T.innerHTML = `<p class="hint">The Übungsbuch’s word groups: the words you need for the Goethe A1 exam, by topic. Tap a word to hear it.</p>` +
+      A.groups.map(g => `<div class="gbox"><h4>${esc(g.t)} <small>${esc(g.en)}</small></h4><div class="wgl">${g.w.map(w => `<button type="button" class="chip say" data-say="${esc(sayW(w))}">${esc(w)}</button>`).join('')}</div>${g.note ? `<p class="en">${esc(g.note)}</p>` : ''}</div>`).join('');
+  }
+  if (tab === 'kurs'){
+    T.innerHTML = `<p class="hint">The words in the instructions of every exercise. Know these and you understand any task in the book and in the exam.</p>
+      <ul class="vl">${A.kurssprache.map(([de, en]) => `<li><span><button type="button" class="ib say" data-say="${esc(de)}" aria-label="Listen">🔊</button><b>${esc(de)}</b></span><span class="en">${esc(en)}</span></li>`).join('')}</ul>`;
+  }
+  m.onclick = e => { const s = e.target.closest('.say'); if (s){ tts(s.dataset.say); return; }
+    const j = e.target.closest('[data-jump]'); if (j){ e.preventDefault(); const el = $('#g-' + j.dataset.jump); if (el) el.scrollIntoView({behavior: REDUCED() ? 'auto' : 'smooth'}); } };
+}
+
+/* a round of 10: verbs never tried and verbs last answered wrong come first */
+function vVerbDrill(m){
+  const [, , fk = 'all', mode = 'type', first] = location.hash.replace(/^#/, '').split('/').map(decodeURIComponent);
+  const A = DATA.anhang, fn = (VF[fk] || VF.all)[1], P = Prog.data.pz || (Prog.data.pz = {});
+  const w = v => { const s = P[v.inf]; return !s ? Math.random() : s[3] ? 1 + s[0] + Math.random() : -1 - s[1] + Math.random() * .5; };
+  let q = A.verbs.filter(fn).map(v => [w(v), v]).sort((a, b) => a[0] - b[0]).slice(0, 10).map(x => x[1]);
+  if (first){ const v = A.verbs.find(x => x.inf === first); if (v) q = [v, ...q.filter(x => x !== v)].slice(0, 10); }
+  let i = 0, right = 0; const again = new Set();
+  const back = `<a href="#g/verben">← Verbs</a>`;
+  const score = (v, ok) => { const s = P[v.inf] || [0, 0, 0, 0]; s[ok ? 0 : 1]++; s[2] = Date.now(); s[3] = ok ? 1 : 0; P[v.inf] = s; if (ok) right++; else if (!again.has(v.inf)){ again.add(v.inf); q.push(v); } Prog.xp(ok ? 1 : 0); Prog.save(); };
+  const end = () => { m.innerHTML = `<p class="back">${back}<span></span></p><section class="card fin"><h2>Fertig! <small>Done!</small></h2><p>${right} right${again.size ? `, ${again.size} to practise again` : ''}.</p>
+    <a class="btn pri" href="#g/drill/${fk}/${mode}" data-act="more">Another round</a> <a class="btn" href="#g/verben">All verbs</a></section>`; };
+  const draw = () => {
+    if (i >= q.length) return end();
+    const v = q[i], head = `<p class="back">${back}<span>${i + 1} / ${q.length}</span></p>`;
+    if (mode === 'say'){
+      m.innerHTML = head + `<section class="card flip" tabindex="0"><div class="front"><p class="big">${verbHTML(v.inf)}</p><p class="sub en">${esc(v.en)}</p><p class="hint">Say the Perfekt out loud: „er …“. Then tap the card.</p></div>
+        <div class="back" hidden><p class="big-s">${esc(v.er)}</p><p class="big">${perfHTML(v.perf)}</p><button type="button" class="ib say" data-say="${esc(verbSay(v))}" aria-label="Listen">🔊</button>
+        <div class="grades"><button class="btn g0" data-k="0">Not yet</button><button class="btn g3" data-k="1">I knew it</button></div></div></section>`;
+    } else {
+      m.innerHTML = head + `<section class="card"><p class="big">${verbHTML(v.inf)}</p><p class="sub en">${esc(v.en)} · ${esc(v.er)}</p>
+        <div class="row-in"><span class="big-s">er</span><input class="gap free big-in" data-want="${esc(v.perf)}" placeholder="hat/ist + Partizip II" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Perfekt of ${esc(v.inf.replace('|', ''))}"></div>
+        <button class="btn pri" data-act="chk">Check</button><p class="fbw" role="status"></p></section>`;
+      $('input.big-in', m).focus();
+    }
+  };
+  const check = () => {
+    const inp = $('input.big-in', m), b = $('[data-act="chk"]', m), v = q[i];
+    if (inp.dataset.state){ i++; draw(); return; }
+    const given = bare(inp.value).replace(/^(er|sie|es)\s+/i, ''), r = judge(given, v.perf, '');
+    let tag = r.tag;
+    if (!r.ok && ['other', 'ending', 'order'].includes(tag)){ const [ga, ...gp] = given.split(' '), [wa, ...wp] = v.perf.split(' ');
+      tag = gp.join(' ') === wp.join(' ') && ga !== wa ? 'aux' : ga === wa ? 'partizip' : 'other'; }
+    inp.classList.add(r.ok ? 'ok' : 'no'); score(v, r.ok);
+    $('.fbw', m).innerHTML = r.ok ? `<b class="good">Richtig!</b> ${esc(v.er)} – er ${perfHTML(v.perf)}` : `<b>er ${perfHTML(v.perf)}</b>${tag && TAGS[tag] && tag !== 'other' ? ` <span class="tag">${TAGS[tag][0]}: ${TAGS[tag][1]}</span>` : ''}`;
+    if (!r.ok) Prog.mistake({ex: 'verb:' + v.inf, given: inp.value, want: 'er ' + v.perf, tag: tag || 'other'});
+    tts(verbSay(v)); inp.dataset.state = 1; b.textContent = 'Next';
+  };
+  m.onclick = e => {
+    if (e.target.closest('[data-act="more"]')){ e.preventDefault(); history.replaceState(null, '', `#g/drill/${fk}/${mode}`); return vVerbDrill(m); }
+    const s = e.target.closest('.say'); if (s){ tts(s.dataset.say); return; }
+    const k = e.target.closest('[data-k]'); if (k){ score(q[i], k.dataset.k === '1'); i++; draw(); return; }
+    const card = e.target.closest('.flip'); if (card && $('.front', card) && !$('.front', card).hidden){ $('.front', card).hidden = true; $('.back', card).hidden = false; tts(verbSay(q[i])); return; }
+    if (e.target.closest('[data-act="chk"]')) check();
+  };
+  m.onkeydown = e => { if (e.key === 'Enter'){ const b = $('[data-act="chk"]', m); if (b){ e.preventDefault(); check(); } } };
+  draw();
+}
+
+/* ---------- Goethe A1 practice exams (#exam): two Modelltests in the Start Deutsch 1 format ----------
+   Hören, Lesen and Schreiben 1 are marked by the app (35 points); Schreiben 2 and Sprechen are compared with a model (25 points). */
+const EXAM_SEC = [['H', 'Hören', 'Listening', '≈ 20 min'], ['L', 'Lesen', 'Reading', '25 min'], ['S', 'Schreiben', 'Writing', '20 min'], ['P', 'Sprechen', 'Speaking', '≈ 15 min, in a group']];
+const examSeq = n => ((DATA.exams || []).find(x => x.n === n) || {parts: []}).parts.map(id => EX[id]).filter(Boolean);
+const exPts = e => { const r = Prog.data.ex[e.id]; return r && r.best ? Math.round(e.points * r.best[0] / Math.max(1, r.best[1]) * 2) / 2 : null; };
+
+function vExam(m){
+  const E = DATA.exams || [];
+  if (!E.length){ m.innerHTML = '<p class="hint">The practice exams are not in this build.</p>'; return; }
+  m.innerHTML = `<h1>Goethe A1 <small>practice exams</small></h1>
+    <p class="hint">Goethe-Zertifikat A1: Start Deutsch 1. Four parts, 15 points each, 60 in all. You pass with 36 (60%). These two practice exams follow the real format and were written for this app. The app voice reads the listening texts.</p>
+    <div class="exams">${E.map(x => { const P = examSeq(x.n), auto = P.filter(e => !e.selfrated_pts), got = auto.reduce((s, e) => s + (exPts(e) || 0), 0), max = auto.reduce((s, e) => s + e.points, 0);
+      const done = P.filter(e => doneEx(e.id)).length, next = P.find(e => !doneEx(e.id)) || P[0];
+      return `<section class="exam card"><h2>${esc(x.title)}</h2><p class="sub">${done ? `${done} of ${P.length} parts done · <b>${got} / ${max}</b> points in the parts the app marks${got >= max * 0.6 ? ' – on track' : ''}` : `${P.length} parts · about 80 minutes`}</p>
+        ${EXAM_SEC.map(([k, de, en, t]) => `<h3>${de} <small>${en} · ${t}</small></h3><ul class="exl">${P.filter(e => e.id.split('-')[2][0] === k).map(e => { const p = exPts(e);
+          return `<li class="${doneEx(e.id) ? 'done' : ''}"><a href="#ex/${e.id}"><span class="au">${esc(e.aufgabe.split(' ')[1])}</span><span class="ins">${esc(e.instructions_en.split('. ').slice(1).join('. ') || e.instructions_en)}</span><span class="ty">${e.selfrated_pts ? `${e.points} P · model` : p == null ? `${e.points} P` : `${p} / ${e.points} P`}</span></a></li>`; }).join('')}</ul>`).join('')}
+        <p class="go"><a class="btn pri" href="#ex/${next.id}">${done ? (done === P.length ? 'Start again' : 'Continue') : 'Start'}: ${esc(next.part)}</a></p></section>`; }).join('')}</div>
+    <div class="gbox tipbox"><h4>In the exam</h4>
+      <p class="en">Listening: read the questions before each text. Parts 1 and 3 you hear twice, part 2 only once.</p>
+      <p class="en">Reading: you don’t need every word. Look for the information the task asks for (a day, a time, a price, a place).</p>
+      <p class="en">Writing 2: cover all three points, start with Liebe/Lieber … (friend) or Sehr geehrte … (formal) and end with a closing.</p>
+      <p class="en">Speaking happens in a group of four. Part 1: introduce yourself. Part 2: question and answer with a word card. Part 3: a request with a picture card. Record yourself and compare with the model answer.</p></div>`;
 }
 
 /* ---------- screens and routing ---------- */
@@ -1038,7 +1223,8 @@ const stressed = (w, st) => { if (!st || !st.length) return esc(w); const m = ne
   for (const ch of w){ if (ch === '|'){ out += '<span class="sep">|</span>'; continue; } const k = m.get(n++); out += k ? `<span class="st-${k[0]}">${esc(ch)}</span>` : esc(ch); } return out; };
 const vocabWord = v => (v.article ? `<span class="art art-${v.article.replace('/', '')}">${v.article}</span> ` : '') + stressed(v.lemma, v.stress);
 const exOrder = k => { const out = [];   // KB and AB mixed 2:3; the Plattform (review + exam training) comes after the chapter
-  for (const pl of [false, true]){ const kb = exOf(k).filter(e => e.book === 'KB' && !!e.plattform === pl), ab = exOf(k).filter(e => e.book === 'AB' && !!e.plattform === pl); let i = 0, j = 0; while (i < kb.length || j < ab.length){ out.push(...kb.slice(i, i + 2)); i += 2; out.push(...ab.slice(j, j + 3)); j += 3; } }
+  for (const pl of [false, true]){ const kb = exOf(k).filter(e => e.book === 'KB' && !!e.plattform === pl), ab = exOf(k).filter(e => e.book === 'AB' && !!e.plattform === pl && !e.selfcheck); let i = 0, j = 0; while (i < kb.length || j < ab.length){ out.push(...kb.slice(i, i + 2)); i += 2; out.push(...ab.slice(j, j + 3)); j += 3; }
+    if (!pl) out.push(...exOf(k).filter(e => e.selfcheck)); }   // "Das kann ich" closes the chapter, before the Plattform
   return out; };
 
 /* plural from the word-list notation: -n, -e, ¨e, ¨er, -s, -nen, - , or a full form */
@@ -1105,7 +1291,7 @@ const App = {
   render(){
     Player.stop(); Player.onTime = null;
     const [r, a, b] = location.hash.replace(/^#/, '').split('/').map(decodeURIComponent);
-    const V = {today: vToday, map: vMap, k: vKapitel, ex: vEx, w: vWords, l: vListen, p: vProgress, m: vMistakes}[r || 'today'] || vToday;
+    const V = {today: vToday, map: vMap, k: vKapitel, ex: vEx, w: vWords, l: vListen, p: vProgress, m: vMistakes, g: vRef, exam: vExam}[r || 'today'] || vToday;
     $('#app').innerHTML = shell(r || 'today');
     App.paintAcct();
     V($('#main'), a, b);
@@ -1114,7 +1300,7 @@ const App = {
 };
 
 function shell(cur){
-  const nav = [['today', 'Today'], ['map', 'Chapters'], ['p', 'Progress'], ['m', 'Mistakes']];
+  const nav = [['today', 'Today'], ['map', 'Chapters'], ['g', 'Grammar'], ['p', 'Progress'], ['m', 'Mistakes']];
   return `<header class="top"><a class="brand" href="#today" aria-label="Netzwerk A1, today"><span class="bt">Netzwerk</span> <span class="badge">A1</span></a>
     <nav>${nav.map(([h, t]) => `<a href="#${h}" class="${cur === h ? 'on' : ''}">${t}</a>`).join('')}</nav>${FB ? '<button id="acct" class="btn gh" onclick="App.account()"></button>' : ''}</header>
     <main id="main"></main>`;
@@ -1197,14 +1383,14 @@ function vMap(m){
   const pos = i => { const r = Math.floor(i / per), c = i % per; return [x0 + (r % 2 ? per - 1 - c : c) * gx, y0 + r * gy]; };
   let d = ''; for (let i = 0; i < 12; i++){ const [x, y] = pos(i); d += (i ? ' L' : 'M') + x + ' ' + y; if (i % per === per - 1 && i < 11){ const [x2, y2] = pos(i + 1); d += ` C${x + (Math.floor(i / per) % 2 ? -70 : 70)} ${y} ${x2 + (Math.floor(i / per) % 2 ? -70 : 70)} ${y2} ${x2} ${y2}`; } }
   const reached = AVAILABLE.length ? Math.max(...AVAILABLE) : 0;
-  m.innerHTML = `<section><h1>Chapters</h1><p class="hint">Each station is one chapter (Kapitel) of Netzwerk neu A1. The red line fills as you finish exercises. The plane at the end is the Goethe A1 exam.</p>
+  m.innerHTML = `<section><h1>Chapters</h1><p class="hint">Each station is one chapter (Kapitel) of Netzwerk neu A1. The red line fills as you finish exercises. The plane at the end is the Goethe A1 exam: tap it for two practice exams.</p>
     <div class="mapwrap"><svg class="map" viewBox="0 0 ${W} ${y0 + 2 * gy + 80}" role="img" aria-label="Chapter line">
     <path d="${d}" class="rail"/><path d="${d}" class="rail-on" id="railOn"/>
     ${Array.from({length: 12}, (_, i) => { const [x, y] = pos(i), n = i + 1, av = AVAILABLE.includes(n), p = pctK(n);
       return `<a href="${av ? '#k/' + n : '#map'}" class="st${av ? '' : ' off'}${n === Prog.data.kap ? ' cur' : ''}" aria-label="Chapter ${n}"><circle cx="${x}" cy="${y}" r="17"/><circle cx="${x}" cy="${y}" r="17" class="ring" style="stroke-dasharray:${107 * p} 107"/><text x="${x}" y="${y + 5}" class="num">${n}</text>
         ${wrap(T[n] || '', 18).map((ln, j) => `<text x="${x}" y="${y + 40 + j * 16}" class="lbl">${esc(ln)}</text>`).join('')}${av ? '' : `<text x="${x}" y="${y + 40 + wrap(T[n] || '', 18).length * 16}" class="soon">soon</text>`}</a>`; }).join('')}
-    ${(() => { const [x, y] = pos(11); return `<path d="M${x + 24} ${y} H${x + 56}" class="rail-dash"/><g class="goal">${planeSVG('mpl', 60).replace('<svg ', `<svg x="${x + 56}" y="${y - 22}" width="44" height="44" `)}<text x="${x + 78}" y="${y - 44}" class="lbl">Goethe A1</text><text x="${x + 78}" y="${y - 28}" class="soon">exam</text></g>`; })()}
-    </svg></div></section>`;
+    ${(() => { const [x, y] = pos(11); return `<path d="M${x + 24} ${y} H${x + 56}" class="rail-dash"/><a href="#exam" class="goal" aria-label="Goethe A1 practice exams">${planeSVG('mpl', 60).replace('<svg ', `<svg x="${x + 56}" y="${y - 22}" width="44" height="44" `)}<text x="${x + 78}" y="${y - 44}" class="lbl">Goethe A1</text><text x="${x + 78}" y="${y - 28}" class="soon">exam</text></a>`; })()}
+    </svg></div><p class="go"><a class="btn" href="#exam">${planeSVG('bpl', 45)} Goethe A1 practice exams</a> <a class="btn gh" href="#g/verben">Verbs and grammar</a></p></section>`;
   const on = $('#railOn'), total = AVAILABLE.reduce((s, n) => s + pctK(n), 0) + Math.max(0, Math.min(...AVAILABLE, 1) - 1);
   const frac = Math.min(1, (total + (reached ? 0 : 0)) / 11);
   if (window.gsap && window.DrawSVGPlugin){ gsap.registerPlugin(DrawSVGPlugin); gsap.fromTo(on, {drawSVG: '0%'}, {drawSVG: `${frac * 100}%`, duration: REDUCED() ? 0 : 1.2, ease: 'power2.inOut'}); }
@@ -1219,10 +1405,11 @@ function vKapitel(m, k, tab = 'uebungen'){
   m.onclick = e => { const b = e.target.closest('[data-setkap]'); if (b){ Prog.data.kap = +b.dataset.setkap; Prog.save(); App.render(); } const g = e.target.closest('[data-blockdone]'); if (g){ blockDone(g.dataset.blockdone); App.block = null; } const f = e.target.closest('[data-film]'); if (f){ e.preventDefault(); App.showFilm(f.dataset.film); } };
   const T = $('#tab');
   if (tab === 'uebungen'){
-    const list = (book, pl) => exOf(k).filter(e => e.book === book && !!e.plattform === !!pl).map(e => { const r = Prog.data.ex[e.id]; const sc = r && r.best ? `${r.best[0]}/${r.best[1]}` : '';
+    const list = (book, pl, sc) => exOf(k).filter(e => e.book === book && !!e.plattform === !!pl && !!e.selfcheck === !!sc).map(e => { const r = Prog.data.ex[e.id]; const sc = r && r.best ? `${r.best[0]}/${r.best[1]}` : '';
       return `<li class="${r ? 'done' : ''}"><a href="#ex/${e.id}"><span class="au">${esc(e.aufgabe)}</span><span class="ins"><span class="de">${esc(e.instructions)}</span>${e.instructions_en ? `<small>${esc(e.instructions_en)}</small>` : ''}</span><span class="ty">${isOpen(e) ? 'self-check' : sc}</span></a></li>`; }).join('');
     const pl = exOf(k).find(e => e.plattform);
     T.innerHTML = exOf(k).length ? `<h3>Kursbuch <small>coursebook</small></h3><ul class="exl">${list('KB')}</ul><h3>Übungsbuch <small>workbook</small></h3><ul class="exl">${list('AB')}</ul>` +
+      (exOf(k).some(e => e.selfcheck) ? `<h3>Das kann ich <small>check yourself after the chapter</small></h3><p class="hint">The last page of the Übungsbuch chapter: one task for each thing you learned. If one is hard, go back to that part of the chapter.</p><ul class="exl">${list('AB', 0, 1)}</ul>` : '') +
       (pl ? `<h3>Plattform ${pl.plattform} <small>review of chapters ${pl.kapitel - 2}–${pl.kapitel} and Goethe A1 exam training</small></h3><p class="hint">Do this after the chapter. The Übungsbuch part is a real exam-style listening test.</p><h4>Kursbuch</h4><ul class="exl">${list('KB', 1)}</ul><h4>Übungsbuch: Prüfungstraining</h4><ul class="exl">${list('AB', 1)}</ul>` : '')
       : '<p class="hint">The exercises for this chapter are being prepared. Words and listening are ready.</p>';
   }
@@ -1305,8 +1492,8 @@ function vKapitel(m, k, tab = 'uebungen'){
 /* ---------- one exercise ---------- */
 function vEx(m, id){
   const ex = EX[id]; if (!ex){ m.innerHTML = '<p>Exercise not found.</p>'; return; }
-  const seq = exOrder(ex.kapitel), i = seq.findIndex(e => e.id === id), nx = seq[i + 1];
-  m.innerHTML = `<p class="back"><a href="#k/${ex.kapitel}">← Chapter ${ex.kapitel}</a><span>${App.block && App.cont ? `Plan block: ${Math.max(1, 15 - Math.round((Date.now() - App.blockT) / 60e3))} min left` : `${i + 1} / ${seq.length}`}</span></p><div id="exhost"></div>`;
+  const isX = ex.book === 'EX', seq = isX ? examSeq(ex.exam) : exOrder(ex.kapitel), i = seq.findIndex(e => e.id === id), nx = seq[i + 1], home = isX ? '#exam' : '#k/' + ex.kapitel;
+  m.innerHTML = `<p class="back"><a href="${home}">← ${isX ? 'Practice exam ' + ex.exam : 'Chapter ' + ex.kapitel}</a><span>${App.block && App.cont ? `Plan block: ${Math.max(1, 15 - Math.round((Date.now() - App.blockT) / 60e3))} min left` : `${i + 1} / ${seq.length}`}</span></p><div id="exhost"></div>`;
   exercisePlayer(ex, $('#exhost'), () => {
     const blk = App.block;
     if (blk && blk.startsWith('ex:') && App.cont){             // an exercise block: keep going until its 15 minutes are used
@@ -1316,7 +1503,7 @@ function vEx(m, id){
       blockDone(blk); App.block = null; App.go('#today'); return;
     }
     if (blk === 'ex:' + id){ blockDone(blk); App.block = null; App.go('#today'); return; }
-    App.go(nx ? '#ex/' + nx.id : '#k/' + ex.kapitel);
+    App.go(nx ? '#ex/' + nx.id : home);
   });
 }
 
@@ -1539,7 +1726,7 @@ function vProgress(m){
 function vMistakes(m){
   const E = Prog.data.err.slice().reverse(), by = {};
   E.forEach(e => (by[e.tag] = by[e.tag] || []).push(e));
-  const link = e => e.ex.startsWith('vocab:') ? `#w/${(VOC[e.ex.slice(6)] || {}).kapitel || 1}/schreiben` : e.ex.startsWith('listen:') ? `#l/${e.ex.split(':')[1]}/${e.ex.split(':')[2]}` : `#ex/${e.ex}`;
+  const link = e => e.ex.startsWith('verb:') ? `#g/drill/all/type/${encodeURIComponent(e.ex.slice(5))}` : e.ex.startsWith('vocab:') ? `#w/${(VOC[e.ex.slice(6)] || {}).kapitel || 1}/schreiben` : e.ex.startsWith('listen:') ? `#l/${e.ex.split(':')[1]}/${e.ex.split(':')[2]}` : `#ex/${e.ex}`;
   m.innerHTML = `<h1>Mistakes</h1><p class="hint">Every wrong answer lands here, grouped by the kind of mistake. Open one to practise it again.</p>` +
     (Object.entries(by).sort((a, b) => b[1].length - a[1].length).map(([t, list]) => `<div class="gbox"><h4>${esc((TAGS[t] || [t])[0])} <small>${list.length}</small></h4><p class="en">${esc((TAGS[t] || ['', ''])[1])}</p>
       <ul class="errs">${list.slice(0, 12).map(e => `<li><a href="${link(e)}"><s>${esc(e.given || '—')}</s> → <b>${esc(e.want)}</b></a></li>`).join('')}</ul></div>`).join('') || '<p>No mistakes yet. Super!</p>') +
