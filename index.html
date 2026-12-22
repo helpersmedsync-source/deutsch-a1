@@ -345,6 +345,9 @@ a.goal{cursor:pointer}a.goal:focus-visible{outline:3px solid var(--gold)}
 @media (max-width:640px){ .it.fm{grid-template-columns:1fr;gap:.2rem} }
 /* five menu items on a phone: the brand gives way (Today is the same link) */
 @media (max-width:480px){ .top .brand{display:none} .top nav{flex:1;justify-content:space-between;gap:0} .top nav a{padding:.4rem .32rem;font-size:1.05rem} }
+.kn small{font:700 .75rem/1 var(--f-text);display:block;margin-top:.15rem;letter-spacing:.04em}.kn{grid-auto-flow:row;align-content:center}
+.tabs.lvl{margin:.2rem 0 .8rem}
+.tl .who{font-weight:600;color:var(--ink2)}
 </style>
 </head><body>
 <div id="app"></div>
@@ -391,13 +394,22 @@ ts-fsrs/dist/index.mjs:
 'use strict';
 let DATA = null;
 const FB = {"apiKey":"AIzaSyDV_DBWgICkiSgg_vLsa_QqpRRkSRx_GRo","authDomain":"deutsch-fb68a.firebaseapp.com","projectId":"deutsch-fb68a","storageBucket":"deutsch-fb68a.firebasestorage.app","messagingSenderId":"860383033303","appId":"1:860383033303:web:47ca4e8be8bd1b551b7d92"}
-, ENC = {"salt": "lPPmeko4l2yZGc9Vwjwdpg==", "iter": 310000, "v": "2a680b4c7c"};   // ENC set = content and media are encrypted (published build)
+, ENC = {"salt": "lPPmeko4l2yZGc9Vwjwdpg==", "iter": 310000, "v": "42b30eafb1"};   // ENC set = content and media are encrypted (published build)
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const DAYMS = 86400000;
 const dayNo = (t = Date.now()) => Math.floor((t - new Date(t).getTimezoneOffset() * 6e4) / DAYMS);
 const REDUCED = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 let EX = {}, VOC = {}, TRK = {}, KAP = {}, AVAILABLE = [];
+/* two levels in one site: A1 = Kapitel 1–12 (books KB, AB), A2 = Kapitel 13–24, shown as 1–12 (books KB2, AB2); A2 film scenes are 101+ */
+const LEVEL_OF = k => k > 12 ? 'A2' : 'A1';
+const kNo = k => k > 12 ? k - 12 : k;
+const kName = k => k > 12 ? `Chapter ${k - 12} (A2)` : `Chapter ${k}`;
+const kname = k => kName(k).replace('Chapter', 'chapter');
+const isKB = b => b === 'KB' || b === 'KB2', isAB = b => b === 'AB' || b === 'AB2';
+const bookName = b => isKB(b) ? 'Kursbuch' : 'Übungsbuch';
+const booksOf = k => k > 12 ? ['KB2', 'AB2'] : ['KB', 'AB'];
+const sceneNo = n => +n > 100 ? +n - 100 : +n;
 function setData(d){
   DATA = d;
   EX = Object.fromEntries(d.exercises.map(e => [e.id, e]));
@@ -1024,21 +1036,21 @@ const listenHTML = ex => ex.listen ? `<div class="listen"><p class="hint">${esc(
   ? `<button type="button" class="chip dlg" data-dlg="${i}"${ex.listen_max ? ` data-max="${ex.listen_max}"` : ''}>🔊 ${esc(l.label)}</button>`
   : `<button type="button" class="chip say" data-say="${esc(l.text)}"${ex.listen_max ? ` data-max="${ex.listen_max}"` : ''}>🔊 ${esc(l.label)}</button>`).join('')}</div>`}</div>` : '';
 /* after checking: what the app voice said, so he can read along */
-const listenTrans = ex => ex.listen ? `<details class="trans"><summary>Transcript</summary>${ex.listen.map(l => `<p><b>${esc(l.label)}</b></p>${l.lines ? l.lines.map(([sp, t]) => `<p>${SPK[sp] ? SPK[sp] + ' ' : ''}${esc(t)}</p>`).join('') : `<p>${esc(l.text)}</p>`}`).join('<hr>')}</details>` : '';
+const listenTrans = ex => ex.listen ? `<details class="trans"><summary>Transcript</summary>${ex.listen.map(l => `<p><b>${esc(l.label)}</b></p>${l.lines ? l.lines.map(([sp, t]) => `<p>${SPK[sp] ? SPK[sp] + ' ' : sp ? `<b>${esc(sp)}:</b> ` : ''}${esc(t)}</p>`).join('') : `<p>${esc(l.text)}</p>`}`).join('<hr>')}</details>` : '';
 
 /* the player around a renderer: header, audio, page image, check, feedback */
 function exercisePlayer(ex, host, onDone){
   const r = (R[ex.type] || R.open_writing)(ex);
   const segs = (ex.tracks || []).map(id => ({id, seg: Player.resolve(ex.book, id, ex.substitute)})).filter(s => s.seg);
-  const book = ex.book === 'KB' ? 'Kursbuch' : 'Übungsbuch';
+  const book = bookName(ex.book) + (ex.kapitel > 12 ? ' A2' : '');
   const crumb = ex.book === 'EX' ? `Goethe A1 practice exam ${ex.exam}: ${esc(ex.part)}, exercise ${esc(ex.aufgabe)}${ex.time ? ` · about ${ex.time} min` : ''}`
-    : `${book}, ${ex.plattform ? 'Plattform ' + ex.plattform : 'chapter ' + ex.kapitel}, exercise ${esc(ex.aufgabe)}${ex.printed_page ? `, page ${ex.printed_page}` : ''}`;
+    : `${book}, ${ex.plattform ? 'Plattform ' + ex.plattform : 'chapter ' + kNo(ex.kapitel)}, exercise ${esc(ex.aufgabe)}${ex.printed_page ? `, page ${ex.printed_page}` : ''}`;
   host.innerHTML = `<article class="ex" data-lenis-prevent data-ex="${esc(ex.id)}">
     <header class="exh"><div class="crumb">${crumb}</div>
     <h2>${esc(ex.instructions)}</h2>${ex.instructions_en ? `<p class="ins-en">${esc(ex.instructions_en)}</p>` : ''}
     <div class="tools">${segs.length ? `<button type="button" class="btn play" data-act="play">▶ Listen${segs.length > 1 ? ` (${segs.length})` : ''}</button><button type="button" class="btn gh" data-act="rate">${Player.rate === 1 ? '1×' : '0.75×'}</button>` : ''}
     ${ex.tracks && ex.tracks.length && !segs.length ? '<span class="warn">Audio for this exercise is missing from the Drive</span>' : ''}${ex.substitute && segs.length ? '<span class="note">Audio from the Kursbuch (same content)</span>' : ''}
-    ${ex.film ? ex.film.map(n => filmOf(n) ? `<button type="button" class="btn" data-act="film" data-s="${n}">▶ Watch scene ${n}</button>` : `<span class="note">Film: scene ${n} (video not added yet)</span>`).join('') : ''}
+    ${ex.film ? ex.film.map(n => filmOf(n) ? `<button type="button" class="btn" data-act="film" data-s="${n}">▶ Watch scene ${sceneNo(n)}</button>` : `<span class="note">Film: scene ${sceneNo(n)} (video not added yet)</span>`).join('') : ''}
     ${ex.page ? `<button type="button" class="btn gh" data-act="page">Show book page</button>` : ''}</div></header>
     <div class="exb">${listenHTML(ex)}${r.html}</div>
     <footer class="exf"><button type="button" class="btn pri" data-act="check">${r.selfrated ? 'Done' : 'Check'}</button><div class="fb" role="status" aria-live="polite"></div></footer></article>`;
@@ -1078,7 +1090,7 @@ function exercisePlayer(ex, host, onDone){
       }
       if (ex.listen) fb.insertAdjacentHTML('beforeend', listenTrans(ex));
       if (ex.points) fb.insertAdjacentHTML('beforeend', `<p class="pts">${ex.selfrated_pts ? `Exam points: up to ${ex.points}. Compare with the model answer and be strict.` : `Exam points: <b>${Math.round(ex.points * res.score / Math.max(1, res.total) * 2) / 2} / ${ex.points}</b>`}</p>`);
-      if (segs.length) fb.insertAdjacentHTML('beforeend', `<details class="trans"><summary>Transcript</summary>${segs.map(s => (TRK[(DATA.audio[ex.book + ':' + s.id] ? ex.book : (ex.substitute || {}).book) + ':' + s.id] || {lines: []}).lines.filter(l => l.text).map(l => `<p>${l.speaker ? SPK[l.speaker] + ' ' : ''}${esc(l.text)}</p>`).join('')).join('<hr>')}</details>`);
+      if (segs.length) fb.insertAdjacentHTML('beforeend', `<details class="trans"><summary>Transcript</summary>${segs.map(s => (TRK[(DATA.audio[ex.book + ':' + s.id] ? ex.book : (ex.substitute || {}).book) + ':' + s.id] || {lines: []}).lines.filter(l => l.text).map(l => `<p>${SPK[l.speaker] ? SPK[l.speaker] + ' ' : l.speaker ? `<b>${esc(l.speaker)}:</b> ` : ''}${esc(l.text)}</p>`).join('')).join('<hr>')}</details>`);
       pop(fb); b.textContent = 'Next'; b.dataset.state = 'next';
     }
   };
@@ -1223,7 +1235,7 @@ const stressed = (w, st) => { if (!st || !st.length) return esc(w); const m = ne
   for (const ch of w){ if (ch === '|'){ out += '<span class="sep">|</span>'; continue; } const k = m.get(n++); out += k ? `<span class="st-${k[0]}">${esc(ch)}</span>` : esc(ch); } return out; };
 const vocabWord = v => (v.article ? `<span class="art art-${v.article.replace('/', '')}">${v.article}</span> ` : '') + stressed(v.lemma, v.stress);
 const exOrder = k => { const out = [];   // KB and AB mixed 2:3; the Plattform (review + exam training) comes after the chapter
-  for (const pl of [false, true]){ const kb = exOf(k).filter(e => e.book === 'KB' && !!e.plattform === pl), ab = exOf(k).filter(e => e.book === 'AB' && !!e.plattform === pl && !e.selfcheck); let i = 0, j = 0; while (i < kb.length || j < ab.length){ out.push(...kb.slice(i, i + 2)); i += 2; out.push(...ab.slice(j, j + 3)); j += 3; }
+  for (const pl of [false, true]){ const kb = exOf(k).filter(e => isKB(e.book) && !!e.plattform === pl), ab = exOf(k).filter(e => isAB(e.book) && !!e.plattform === pl && !e.selfcheck); let i = 0, j = 0; while (i < kb.length || j < ab.length){ out.push(...kb.slice(i, i + 2)); i += 2; out.push(...ab.slice(j, j + 3)); j += 3; }
     if (!pl) out.push(...exOf(k).filter(e => e.selfcheck)); }   // "Das kann ich" closes the chapter, before the Plattform
   return out; };
 
@@ -1276,7 +1288,7 @@ const App = {
   showFilm(n){
     const T = ((KAP[Prog.data.kap] || {}).film || []).concat(...Object.values(KAP).map(k => k.film || [])).find(f => f.scene === +n);
     const d = document.createElement('dialog'); d.className = 'pg film';
-    d.innerHTML = `<button class="btn gh close" aria-label="Close">✕</button><h2>Szene ${esc(n)}${T ? ': ' + esc(T.title) : ''}</h2><video controls playsinline preload="metadata"></video><p class="hint">Die Netzwerk-WG. Watch once without stopping, then again and pause when you need to.</p>`;
+    d.innerHTML = `<button class="btn gh close" aria-label="Close">✕</button><h2>Szene ${sceneNo(n)}${T ? ': ' + esc(T.title) : ''}</h2><video controls playsinline preload="metadata"></video><p class="hint">Die Netzwerk-WG. Watch once without stopping, then again and pause when you need to.</p>`;
     document.body.append(d); d.showModal();
     const v = $('video', d);
     Vault.url(filmOf(n)).then(u => { v.src = u; }, () => { $('.hint', d).textContent = 'This scene could not be loaded.'; });
@@ -1301,7 +1313,7 @@ const App = {
 
 function shell(cur){
   const nav = [['today', 'Today'], ['map', 'Chapters'], ['g', 'Grammar'], ['p', 'Progress'], ['m', 'Mistakes']];
-  return `<header class="top"><a class="brand" href="#today" aria-label="Netzwerk A1, today"><span class="bt">Netzwerk</span> <span class="badge">A1</span></a>
+  return `<header class="top"><a class="brand" href="#today" aria-label="Netzwerk ${LEVEL_OF(Prog.data.kap)}, today"><span class="bt">Netzwerk</span> <span class="badge">${LEVEL_OF(Prog.data.kap)}</span></a>
     <nav>${nav.map(([h, t]) => `<a href="#${h}" class="${cur === h ? 'on' : ''}">${t}</a>`).join('')}</nav>${FB ? '<button id="acct" class="btn gh" onclick="App.account()"></button>' : ''}</header>
     <main id="main"></main>`;
 }
@@ -1316,7 +1328,7 @@ function planToday(){
   const errs = Prog.data.err.length;
   const blocks = [];
   const add = (key, title, sub, href, kind, cont, goal) => blocks.push({key, title, sub, href, kind, cont: !!cont, goal});
-  const BK = b => b === 'KB' ? 'Kursbuch' : 'Übungsbuch', insEn = e => e.instructions_en || e.instructions;
+  const BK = bookName, insEn = e => e.instructions_en || e.instructions;
   const order = ['words', 'ex', 'listen', 'speak', 'ex', 'grammar', 'listen', 'ex', 'errors', 'speak'];
   let ei = 0, ti = 0, si = 0;
   for (const kind of order){
@@ -1356,13 +1368,13 @@ function vToday(m){
     <h1>Hallo Yousef!</h1>
     <dl class="tally"><div><dt>day streak</dt><dd>${st}</dd></div><div><dt>minutes today</dt><dd>${Math.round(d.m)}<small> / ${min}</small></dd></div><div><dt>XP</dt><dd>${Prog.data.xp}</dd></div></dl></section>
     <section class="when"><h2>How much time do you have today?</h2><div class="seg">${[30, 60, 90, 120].map(x => `<button class="opt${x === min ? ' sel' : ''}" data-min="${x}">${x === 120 ? '120+' : x} min</button>`).join('')}</div></section>
-    <section class="board" aria-label="Today's flight plan"><header><h2>${planeSVG('pl')}<span>Dein Flugplan<small>Today's flight plan</small></span></h2><span class="line"><span class="kb">${k}</span>${esc((KAP[k] || {}).title || (DATA.titles || {})[k] || '')}</span></header>
+    <section class="board" aria-label="Today's flight plan"><header><h2>${planeSVG('pl')}<span>Dein Flugplan<small>Today's flight plan</small></span></h2><span class="line"><span class="kb">${kNo(k)}</span>${k > 12 ? 'A2 · ' : ''}${esc((KAP[k] || {}).title || (DATA.titles || {})[k] || '')}</span></header>
     ${plan.length ? `<div class="row" aria-hidden="true"><span>Zeit<small>Time</small></span><span>Ziel<small>Destination</small></span><span>Hinweis<small>Status</small></span></div><ol>${plan.map(row).join('')}</ol>` : '<p class="empty">Nothing planned. Everything in this chapter is done.</p>'}</section>
     ${now >= 0 ? `<p class="go"><a class="btn pri" href="${plan[now].href}" data-block="${esc(plan[now].key)}"${plan[now].cont ? ' data-cont="1"' : ''}>Start: ${esc(plan[now].title)}</a></p>` : plan.length ? '<p class="go"><b>All done for today. Toll! (Great!)</b></p>' : ''}
     ${plan.length ? `<section class="goals" aria-label="Today's goals"><h2>Today's goals</h2><p class="hint">What to finish in your ${min}-minute session, in order.</p>
       <ol>${plan.map((b, i) => `<li class="${isDone(b) ? 'done' : ''}"><span class="t">${i * 15}–${(i + 1) * 15} min</span><span>${esc(b.goal || b.title)}</span></li>`).join('')}</ol>
       ${(KAP[k] || {}).objectives_en ? `<p class="aim"><b>This chapter's aim:</b> by the end you can ${KAP[k].objectives_en.map(o => esc(o)).join('; ')}.</p>` : ''}</section>` : ''}
-    ${kDone ? `<p class="gbox tipbox">Chapter ${k} is finished. ${nextK ? `Open <a href="#k/${nextK}">Chapter ${nextK}</a> and tap <b>Study this chapter</b> to move your plan there.` : 'The next chapter is not ready yet. Keep reviewing words and listening.'}</p>` : ''}
+    ${kDone ? `<p class="gbox tipbox">${kName(k)} is finished. ${nextK ? `Open <a href="#k/${nextK}">${kName(nextK)}</a> and tap <b>Study this chapter</b> to move your plan there.` : 'The next chapter is not ready yet. Keep reviewing words and listening.'}</p>` : ''}
     <p class="hint">Each block takes about 15 minutes. Do them from top to bottom. You can stop after any block, or choose more time to add blocks.</p>`;
   m.onclick = e => {
     const b = e.target.closest('[data-min]'); if (b){ Prog.data.set.min = +b.dataset.min; Prog.save(); App.render(); }
@@ -1377,22 +1389,25 @@ function blockDone(key){
 
 const wrap = (t, n) => { const out = []; let cur = ''; for (const w of t.split(' ')){ if ((cur + ' ' + w).trim().length > n && cur){ out.push(cur); cur = w; } else cur = (cur + ' ' + w).trim(); } if (cur) out.push(cur); return out.slice(0, 2); };
 /* ---------- the Kapitel map: a transit line, one station per Kapitel ---------- */
-function vMap(m){
-  const T = DATA.titles || {};
+function vMap(m, lv){
+  const T = DATA.titles || {}, hasA2 = AVAILABLE.some(n => n > 12) || Object.keys(KAP).some(n => +n > 12);
+  lv = lv === 'a2' || (!lv && Prog.data.kap > 12) ? 'A2' : 'A1';
+  const base = lv === 'A2' ? 12 : 0, AV = AVAILABLE.filter(n => n > base && n <= base + 12);
   const W = 720, rows = 3, per = 4, gx = 160, gy = 150, x0 = 120, y0 = 80;
   const pos = i => { const r = Math.floor(i / per), c = i % per; return [x0 + (r % 2 ? per - 1 - c : c) * gx, y0 + r * gy]; };
   let d = ''; for (let i = 0; i < 12; i++){ const [x, y] = pos(i); d += (i ? ' L' : 'M') + x + ' ' + y; if (i % per === per - 1 && i < 11){ const [x2, y2] = pos(i + 1); d += ` C${x + (Math.floor(i / per) % 2 ? -70 : 70)} ${y} ${x2 + (Math.floor(i / per) % 2 ? -70 : 70)} ${y2} ${x2} ${y2}`; } }
-  const reached = AVAILABLE.length ? Math.max(...AVAILABLE) : 0;
-  m.innerHTML = `<section><h1>Chapters</h1><p class="hint">Each station is one chapter (Kapitel) of Netzwerk neu A1. The red line fills as you finish exercises. The plane at the end is the Goethe A1 exam: tap it for two practice exams.</p>
-    <div class="mapwrap"><svg class="map" viewBox="0 0 ${W} ${y0 + 2 * gy + 80}" role="img" aria-label="Chapter line">
+  const exam = lv === 'A1' ? ['#exam', 'Goethe A1', 'exam', 'Goethe A1 practice exams'] : ['#map/a2', 'Goethe A2', 'later', 'Goethe A2 exam (practice exams come later)'];
+  m.innerHTML = `<section><h1>Chapters</h1>${hasA2 ? `<nav class="tabs lvl" aria-label="Level">${['A1', 'A2'].map(l => `<a href="#map/${l.toLowerCase()}" class="${l === lv ? 'on' : ''}">Netzwerk neu ${l}</a>`).join('')}</nav>` : ''}
+    <p class="hint">Each station is one chapter (Kapitel) of Netzwerk neu ${lv}. The red line fills as you finish exercises. ${lv === 'A1' ? 'The plane at the end is the Goethe A1 exam: tap it for two practice exams.' : 'The plane at the end is the Goethe A2 exam.'}</p>
+    <div class="mapwrap"><svg class="map" viewBox="0 0 ${W} ${y0 + 2 * gy + 80}" role="img" aria-label="Chapter line, ${lv}">
     <path d="${d}" class="rail"/><path d="${d}" class="rail-on" id="railOn"/>
-    ${Array.from({length: 12}, (_, i) => { const [x, y] = pos(i), n = i + 1, av = AVAILABLE.includes(n), p = pctK(n);
-      return `<a href="${av ? '#k/' + n : '#map'}" class="st${av ? '' : ' off'}${n === Prog.data.kap ? ' cur' : ''}" aria-label="Chapter ${n}"><circle cx="${x}" cy="${y}" r="17"/><circle cx="${x}" cy="${y}" r="17" class="ring" style="stroke-dasharray:${107 * p} 107"/><text x="${x}" y="${y + 5}" class="num">${n}</text>
+    ${Array.from({length: 12}, (_, i) => { const [x, y] = pos(i), n = base + i + 1, av = AV.includes(n), p = pctK(n);
+      return `<a href="${av ? '#k/' + n : '#map/' + lv.toLowerCase()}" class="st${av ? '' : ' off'}${n === Prog.data.kap ? ' cur' : ''}" aria-label="${kName(n)}"><circle cx="${x}" cy="${y}" r="17"/><circle cx="${x}" cy="${y}" r="17" class="ring" style="stroke-dasharray:${107 * p} 107"/><text x="${x}" y="${y + 5}" class="num">${i + 1}</text>
         ${wrap(T[n] || '', 18).map((ln, j) => `<text x="${x}" y="${y + 40 + j * 16}" class="lbl">${esc(ln)}</text>`).join('')}${av ? '' : `<text x="${x}" y="${y + 40 + wrap(T[n] || '', 18).length * 16}" class="soon">soon</text>`}</a>`; }).join('')}
-    ${(() => { const [x, y] = pos(11); return `<path d="M${x + 24} ${y} H${x + 56}" class="rail-dash"/><a href="#exam" class="goal" aria-label="Goethe A1 practice exams">${planeSVG('mpl', 60).replace('<svg ', `<svg x="${x + 56}" y="${y - 22}" width="44" height="44" `)}<text x="${x + 78}" y="${y - 44}" class="lbl">Goethe A1</text><text x="${x + 78}" y="${y - 28}" class="soon">exam</text></a>`; })()}
-    </svg></div><p class="go"><a class="btn" href="#exam">${planeSVG('bpl', 45)} Goethe A1 practice exams</a> <a class="btn gh" href="#g/verben">Verbs and grammar</a></p></section>`;
-  const on = $('#railOn'), total = AVAILABLE.reduce((s, n) => s + pctK(n), 0) + Math.max(0, Math.min(...AVAILABLE, 1) - 1);
-  const frac = Math.min(1, (total + (reached ? 0 : 0)) / 11);
+    ${(() => { const [x, y] = pos(11); return `<path d="M${x + 24} ${y} H${x + 56}" class="rail-dash"/><a href="${exam[0]}" class="goal" aria-label="${exam[3]}">${planeSVG('mpl', 60).replace('<svg ', `<svg x="${x + 56}" y="${y - 22}" width="44" height="44" `)}<text x="${x + 78}" y="${y - 44}" class="lbl">${exam[1]}</text><text x="${x + 78}" y="${y - 28}" class="soon">${exam[2]}</text></a>`; })()}
+    </svg></div><p class="go">${lv === 'A1' ? `<a class="btn" href="#exam">${planeSVG('bpl', 45)} Goethe A1 practice exams</a> ` : ''}<a class="btn gh" href="#g/verben">Verbs and grammar</a></p></section>`;
+  const on = $('#railOn'), total = AV.reduce((s, n) => s + pctK(n), 0) + Math.max(0, Math.min(...AV.map(n => n - base), 1) - 1);
+  const frac = Math.min(1, total / 11);
   if (window.gsap && window.DrawSVGPlugin){ gsap.registerPlugin(DrawSVGPlugin); gsap.fromTo(on, {drawSVG: '0%'}, {drawSVG: `${frac * 100}%`, duration: REDUCED() ? 0 : 1.2, ease: 'power2.inOut'}); }
 }
 
@@ -1400,7 +1415,7 @@ function vMap(m){
 function vKapitel(m, k, tab = 'uebungen'){
   k = +k; const K = KAP[k] || {n: k, title: (DATA.titles || {})[k]};
   const tabs = [['uebungen', 'Exercises'], ['woerter', 'Words'], ['hoeren', 'Listening'], ['grammatik', 'Grammar'], ['film', 'Film']];
-  m.innerHTML = `<section class="khead"><span class="kn">${k}</span><div><h1>${esc(K.title || '')}</h1>${k === Prog.data.kap ? '<p class="hint">Your daily plan uses this chapter.</p>' : `<p><button class="btn" data-setkap="${k}">Study this chapter</button> <span class="hint">Moves your daily plan to chapter ${k}.</span></p>`}${K.objectives ? `<ul class="obj">${K.objectives.map((o, i) => `<li>${esc(o)}<small>${esc((K.objectives_en || [])[i] || '')}</small></li>`).join('')}</ul>` : ''}</div></section>
+  m.innerHTML = `<section class="khead"><span class="kn">${kNo(k)}${k > 12 ? '<small>A2</small>' : ''}</span><div><h1>${esc(K.title || '')}</h1>${k === Prog.data.kap ? '<p class="hint">Your daily plan uses this chapter.</p>' : `<p><button class="btn" data-setkap="${k}">Study this chapter</button> <span class="hint">Moves your daily plan to ${kname(k)}.</span></p>`}${K.objectives ? `<ul class="obj">${K.objectives.map((o, i) => `<li>${esc(o)}<small>${esc((K.objectives_en || [])[i] || '')}</small></li>`).join('')}</ul>` : ''}</div></section>
     <nav class="tabs">${tabs.map(([t, n]) => `<a href="#k/${k}/${t}" class="${tab === t ? 'on' : ''}">${n}</a>`).join('')}</nav><section id="tab"></section>`;
   m.onclick = e => { const b = e.target.closest('[data-setkap]'); if (b){ Prog.data.kap = +b.dataset.setkap; Prog.save(); App.render(); } const g = e.target.closest('[data-blockdone]'); if (g){ blockDone(g.dataset.blockdone); App.block = null; } const f = e.target.closest('[data-film]'); if (f){ e.preventDefault(); App.showFilm(f.dataset.film); } };
   const T = $('#tab');
@@ -1408,9 +1423,9 @@ function vKapitel(m, k, tab = 'uebungen'){
     const list = (book, pl, sc) => exOf(k).filter(e => e.book === book && !!e.plattform === !!pl && !!e.selfcheck === !!sc).map(e => { const r = Prog.data.ex[e.id]; const sc = r && r.best ? `${r.best[0]}/${r.best[1]}` : '';
       return `<li class="${r ? 'done' : ''}"><a href="#ex/${e.id}"><span class="au">${esc(e.aufgabe)}</span><span class="ins"><span class="de">${esc(e.instructions)}</span>${e.instructions_en ? `<small>${esc(e.instructions_en)}</small>` : ''}</span><span class="ty">${isOpen(e) ? 'self-check' : sc}</span></a></li>`; }).join('');
     const pl = exOf(k).find(e => e.plattform);
-    T.innerHTML = exOf(k).length ? `<h3>Kursbuch <small>coursebook</small></h3><ul class="exl">${list('KB')}</ul><h3>Übungsbuch <small>workbook</small></h3><ul class="exl">${list('AB')}</ul>` +
-      (exOf(k).some(e => e.selfcheck) ? `<h3>Das kann ich <small>check yourself after the chapter</small></h3><p class="hint">The last page of the Übungsbuch chapter: one task for each thing you learned. If one is hard, go back to that part of the chapter.</p><ul class="exl">${list('AB', 0, 1)}</ul>` : '') +
-      (pl ? `<h3>Plattform ${pl.plattform} <small>review of chapters ${pl.kapitel - 2}–${pl.kapitel} and Goethe A1 exam training</small></h3><p class="hint">Do this after the chapter. The Übungsbuch part is a real exam-style listening test.</p><h4>Kursbuch</h4><ul class="exl">${list('KB', 1)}</ul><h4>Übungsbuch: Prüfungstraining</h4><ul class="exl">${list('AB', 1)}</ul>` : '')
+    T.innerHTML = exOf(k).length ? `<h3>Kursbuch <small>coursebook</small></h3><ul class="exl">${list(booksOf(k)[0])}</ul><h3>Übungsbuch <small>workbook</small></h3><ul class="exl">${list(booksOf(k)[1])}</ul>` +
+      (exOf(k).some(e => e.selfcheck) ? `<h3>Das kann ich <small>check yourself after the chapter</small></h3><p class="hint">The last page of the Übungsbuch chapter: one task for each thing you learned. If one is hard, go back to that part of the chapter.</p><ul class="exl">${list(booksOf(k)[1], 0, 1)}</ul>` : '') +
+      (pl ? `<h3>Plattform ${pl.plattform} <small>review of chapters ${kNo(pl.kapitel) - 2}–${kNo(pl.kapitel)} and Goethe ${LEVEL_OF(k)} exam training</small></h3><p class="hint">Do this after the chapter. The Übungsbuch part is a real exam-style listening test.</p><h4>Kursbuch</h4><ul class="exl">${list('KB', 1)}</ul><h4>Übungsbuch: Prüfungstraining</h4><ul class="exl">${list('AB', 1)}</ul>` : '')
       : '<p class="hint">The exercises for this chapter are being prepared. Words and listening are ready.</p>';
   }
   if (tab === 'woerter'){
@@ -1475,7 +1490,7 @@ function vKapitel(m, k, tab = 'uebungen'){
   }
   if (tab === 'hoeren'){
     const tr = DATA.tracks.filter(t => t.kapitel === k);
-    T.innerHTML = ['KB', 'AB'].map(b => `<h3>${b === 'KB' ? 'Kursbuch <small>coursebook</small>' : 'Übungsbuch <small>workbook</small>'}</h3><ul class="exl">${tr.filter(t => t.book === b).map(t => { const has = DATA.audio[trackKey(t)]; const first = (t.lines.find(l => l.text) || {}).text || '';
+    T.innerHTML = booksOf(k).map(b => `<h3>${isKB(b) ? 'Kursbuch <small>coursebook</small>' : 'Übungsbuch <small>workbook</small>'}</h3><ul class="exl">${tr.filter(t => t.book === b).map(t => { const has = DATA.audio[trackKey(t)]; const first = (t.lines.find(l => l.text) || {}).text || '';
       return `<li class="${Prog.data.tl[trackKey(t)] ? 'done' : ''}${has ? '' : ' na'}"><a href="#l/${t.book}/${t.id}"><span class="au">${t.id}</span><span class="ins">${esc(first)}</span><span class="ty">${has ? '' : 'no audio'}</span></a></li>`; }).join('')}</ul>`).join('');
   }
   if (tab === 'grammatik'){
@@ -1485,7 +1500,7 @@ function vKapitel(m, k, tab = 'uebungen'){
     if (App.block === 'grammar') T.innerHTML += '<p class="go"><a class="btn pri" href="#today" data-blockdone="grammar">Done: back to today’s plan</a></p>';
   }
   if (tab === 'film'){
-    T.innerHTML = `<p class="hint">Die Netzwerk-WG (the flat share): a short film for each chapter. Watch the scene, then do its exercises.</p><ul class="exl">${(K.film || []).map(f => `<li class="${filmOf(f.scene) ? '' : 'na'}"><a href="#k/${k}/film" ${filmOf(f.scene) ? `data-film="${f.scene}"` : ''}><span class="au">${f.scene}</span><span class="ins"><span class="de">${esc(f.title)}</span><small>${filmOf(f.scene) ? '▶ Watch' : 'Video not added yet'}</small></span></a></li>`).join('')}</ul>`;
+    T.innerHTML = `<p class="hint">Die Netzwerk-WG (the flat share): a short film for each chapter. Watch the scene, then do its exercises.</p><ul class="exl">${(K.film || []).map(f => `<li class="${filmOf(f.scene) ? '' : 'na'}"><a href="#k/${k}/film" ${filmOf(f.scene) ? `data-film="${f.scene}"` : ''}><span class="au">${sceneNo(f.scene)}</span><span class="ins"><span class="de">${esc(f.title)}</span><small>${filmOf(f.scene) ? '▶ Watch' : 'Video not added yet'}</small></span></a></li>`).join('')}</ul>`;
   }
 }
 
@@ -1493,7 +1508,7 @@ function vKapitel(m, k, tab = 'uebungen'){
 function vEx(m, id){
   const ex = EX[id]; if (!ex){ m.innerHTML = '<p>Exercise not found.</p>'; return; }
   const isX = ex.book === 'EX', seq = isX ? examSeq(ex.exam) : exOrder(ex.kapitel), i = seq.findIndex(e => e.id === id), nx = seq[i + 1], home = isX ? '#exam' : '#k/' + ex.kapitel;
-  m.innerHTML = `<p class="back"><a href="${home}">← ${isX ? 'Practice exam ' + ex.exam : 'Chapter ' + ex.kapitel}</a><span>${App.block && App.cont ? `Plan block: ${Math.max(1, 15 - Math.round((Date.now() - App.blockT) / 60e3))} min left` : `${i + 1} / ${seq.length}`}</span></p><div id="exhost"></div>`;
+  m.innerHTML = `<p class="back"><a href="${home}">← ${isX ? 'Practice exam ' + ex.exam : kName(ex.kapitel)}</a><span>${App.block && App.cont ? `Plan block: ${Math.max(1, 15 - Math.round((Date.now() - App.blockT) / 60e3))} min left` : `${i + 1} / ${seq.length}`}</span></p><div id="exhost"></div>`;
   exercisePlayer(ex, $('#exhost'), () => {
     const blk = App.block;
     if (blk && blk.startsWith('ex:') && App.cont){             // an exercise block: keep going until its 15 minutes are used
@@ -1667,10 +1682,10 @@ function vListen(m, book, id){
   const T = k => seg && seg.L[k];
   Player.prefetch([seg]);
   let hide = false, mode = 'read', di = 0;
-  m.innerHTML = `<p class="back"><a href="#k/${t.kapitel}/hoeren">← Listening</a></p><section><h2>Track ${t.id}${t.part ? ' ' + esc(t.part) : ''} <small>${book === 'KB' ? 'Kursbuch' : 'Übungsbuch'}</small></h2>
+  m.innerHTML = `<p class="back"><a href="#k/${t.kapitel}/hoeren">← Listening</a></p><section><h2>Track ${t.id}${t.part ? ' ' + esc(t.part) : ''} <small>${bookName(book)}</small></h2>
     ${seg ? '' : '<p class="warn">The audio for this track is not in the Drive.</p>'}
     <div class="tools"><button class="btn pri" data-act="all">▶ Play all</button><button class="btn gh" data-act="rate">${Player.rate === 1 ? '1×' : '0.75×'}</button><button class="btn gh" data-act="hide">Hide text</button><button class="btn" data-act="dict">Dictation</button><button class="btn" data-act="shadow">Repeat after</button></div>
-    <div class="tr" id="tr">${lines.map(l => `<p class="tl" data-k="${l.k}"><span class="spk">${l.speaker ? SPK[l.speaker] : ''}</span><span class="tx">${esc(l.text)}</span></p>`).join('')}</div><div id="drill"></div></section>`;
+    <div class="tr" id="tr">${lines.map(l => `<p class="tl" data-k="${l.k}"><span class="spk">${SPK[l.speaker] || ''}</span><span class="tx">${l.speaker && !SPK[l.speaker] ? `<b class="who">${esc(l.speaker)}:</b> ` : ''}${esc(l.text)}</span></p>`).join('')}</div><div id="drill"></div></section>`;
   Player.onTime = (now, playing) => { $$('.tl', m).forEach(p => { const tt = T(p.dataset.k); p.classList.toggle('cur', !!(playing && tt && now >= tt[0] - 0.05 && now <= tt[1] + 0.15)); }); if (!playing && seg && now >= seg.e - 0.3){ Prog.data.tl[book + ':' + id] = Date.now(); Prog.save(); if (App.block === 'l:' + book + ':' + id) blockDone(App.block); } };
   const playLine = k => { const tt = T(k); if (tt) Player.play(seg, Math.max(0, tt[0] - 0.15), tt[1] + 0.25); };
   const drill = () => {
@@ -1714,7 +1729,7 @@ function vProgress(m){
   const week = days.slice(-7).reduce((s, d) => s + ((D[d] || {}).m || 0), 0);
   m.innerHTML = `<h1>Progress</h1><dl class="tally grid">${[['day streak', streak()], ['minutes this week', Math.round(week)], ['words learned', Object.keys(Prog.data.fc).filter(isKnown).length], ['words due', dueCards().length], ['XP', Prog.data.xp]].map(([t, n]) => `<div><dt>${t}</dt><dd>${n}</dd></div>`).join('')}</dl>
     <h3>Last 14 days</h3><svg class="bars" viewBox="0 0 280 90" role="img" aria-label="Minutes per day">${days.map((d, i) => { const v = (D[d] || {}).m || 0, h = 70 * v / maxm; return `<rect${d === dayNo() ? ' class="today"' : ''} x="${i * 20 + 3}" y="${75 - h}" width="14" height="${Math.max(1, h)}" rx="2"><title>${Math.round(v)} min</title></rect>`; }).join('')}<line x1="0" x2="280" y1="75.5" y2="75.5"/></svg>
-    <h3>Chapters</h3>${AVAILABLE.map(k => { const V = DATA.vocab.filter(v => v.kapitel === k && !v.extra); return `<div class="kbar"><span>Chapter ${k}</span><div class="bar"><i style="width:${Math.round(pctK(k) * 100)}%"></i></div><small>${Math.round(pctK(k) * 100)}% of exercises, ${V.filter(v => isKnown(v.id)).length}/${V.length} words</small></div>`; }).join('')}
+    <h3>Chapters</h3>${AVAILABLE.map(k => { const V = DATA.vocab.filter(v => v.kapitel === k && !v.extra); return `<div class="kbar"><span>${kName(k)}</span><div class="bar"><i style="width:${Math.round(pctK(k) * 100)}%"></i></div><small>${Math.round(pctK(k) * 100)}% of exercises, ${V.filter(v => isKnown(v.id)).length}/${V.length} words</small></div>`; }).join('')}
     <h3>Accuracy by exercise type</h3><ul class="vl">${Object.entries(byType).map(([t, [a, b]]) => `<li><span>${esc(t.replace(/_/g, ' '))}</span><span>${Math.round(100 * a / Math.max(1, b))}%</span></li>`).join('') || '<li>No data yet.</li>'}</ul>
     <h3>Most common mistakes</h3><ul class="vl">${Object.entries(tags).sort((a, b) => b[1] - a[1]).map(([t, n]) => `<li><span>${esc((TAGS[t] || [t])[0])}</span><span>${n}</span></li>`).join('') || '<li>No mistakes yet.</li>'}</ul>
     <p><button class="btn" data-act="backup">Download backup</button> <label class="btn gh">Load backup<input type="file" accept="application/json" hidden></label></p>`;
