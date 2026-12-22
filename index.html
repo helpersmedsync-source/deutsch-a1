@@ -353,6 +353,31 @@ a.goal{cursor:pointer}a.goal:focus-visible{outline:3px solid var(--gold)}
 .it>div{min-width:0}
 .ln > .w + .ich{min-width:0}
 @media (max-width:700px){ .ich .opt{white-space:normal;text-align:left;max-width:100%} }
+/* audio note: loading / failed */
+.amsg{position:fixed;left:50%;bottom:calc(1rem + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;max-width:min(92vw,30rem);padding:.6rem 1rem;border-radius:10px;background:var(--ink);color:var(--paper);font:600 .95rem/1.35 var(--f-text);box-shadow:0 4px 18px rgba(0,0,0,.25);text-align:center}
+.amsg.bad{background:var(--no);color:#fff}
+.amsg[hidden]{display:none}
+.btn.play.on{background:var(--ink);color:var(--paper)}
+/* word list: der | die | das in three fixed columns */
+.wcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem;align-items:start;margin:.4rem 0 .6rem}
+.wcol{border-top:4px solid var(--der);padding-top:.1rem}.wcol-die{border-color:var(--die)}.wcol-das{border-color:var(--das)}
+.vl3 li{display:block;padding:.4rem 0}.vl3 .w3{display:block;font-weight:600}.vl3 .en{display:block;font-size:.85rem;text-align:left}
+@media (max-width:560px){ .wcols{gap:.45rem} .vl3 li{font-size:.9rem} .vl3 .en{font-size:.78rem} }
+/* der/die/das board */
+.artb .aq{text-align:center;min-height:7.5rem}
+.acols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin-top:.6rem}
+.acol{border:2px solid var(--line);border-radius:12px;padding:.4rem;min-height:12rem;background:var(--paper);cursor:pointer}
+.acol-der{border-color:color-mix(in srgb,var(--der) 35%,var(--line))}.acol-die{border-color:color-mix(in srgb,var(--die) 35%,var(--line))}.acol-das{border-color:color-mix(in srgb,var(--das) 35%,var(--line))}
+.acol .ah{display:block;width:100%;min-height:52px;border:0;border-radius:8px;color:#fff;font:700 1.35rem var(--f-display);cursor:pointer}
+.acol .ah.ok{outline:4px solid var(--ok);outline-offset:2px}.acol .ah.no{opacity:.45}.acol .ah.right{outline:4px solid var(--ok);outline-offset:2px;animation:pulse .6s 2}
+.acol ul{list-style:none;margin:.4rem 0 0;padding:0;display:flex;flex-direction:column;gap:.25rem}
+.acol li{padding:.25rem .4rem;border-radius:6px;background:var(--card);font-weight:600;font-size:.95rem;overflow-wrap:anywhere}
+.acol-der li{border-left:4px solid var(--der)}.acol-die li{border-left:4px solid var(--die)}.acol-das li{border-left:4px solid var(--das)}
+.acol li.miss{background:color-mix(in srgb,var(--no) 10%,var(--card))}
+.acol li.new{animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){ .acol li.new,.acol .ah.right{animation:none} }
+@keyframes pulse{50%{transform:scale(1.06)}}
 </style>
 </head><body>
 <div id="app"></div>
@@ -451,7 +476,8 @@ const Vault = {
   url(path){
     if (!ENC) return Promise.resolve(path);
     if (this.urls[path]) return Promise.resolve(this.urls[path]);
-    return this.pending[path] || (this.pending[path] = this.fetchOpen(path + '.bin').then(p => (this.urls[path] = URL.createObjectURL(new Blob([p], {type: path.endsWith('.mp3') ? 'audio/mpeg' : path.endsWith('.mp4') ? 'video/mp4' : 'image/jpeg'})))));
+    return this.pending[path] || (this.pending[path] = this.fetchOpen(path + '.bin').then(p => (this.urls[path] = URL.createObjectURL(new Blob([p], {type: path.endsWith('.mp3') ? 'audio/mpeg' : path.endsWith('.mp4') ? 'video/mp4' : 'image/jpeg'}))),
+      err => { delete this.pending[path]; throw err; }));   // a failed download is forgotten, so the next tap tries again
   },
   ready(path){ return !ENC ? path : this.urls[path] || null; }
 };
@@ -588,27 +614,67 @@ function streak(){
   return n;
 }
 
-/* ---------- audio: one element, plays a track or a single line of it ---------- */
+/* ---------- audio: one element, plays a track or a single line of it ----------
+   play() resolves when that playback is over: 'ok' (it reached its end), 'stopped' (stop() or another play() took over),
+   'error' (the file could not be loaded or played). Every play() gets a ticket; a late answer for an old ticket is ignored,
+   so fast taps can no longer start two tracks or leave the player stuck. */
 const Player = {
-  a: new Audio(), key: null, stopAt: null, rate: 1, onTime: null,
+  a: new Audio(), key: null, stopAt: null, rate: 1, onTime: null, tok: 0, _res: null, _guard: 0,
   resolve(book, id, sub){
     let a = DATA.audio[book + ':' + id];
     if (!a && sub) a = DATA.audio[sub.book + ':' + sub.track];
     return a || null;
   },
+  _end(how){ clearTimeout(this._guard); const r = this._res; this._res = null; if (r) r(how); },
   play(seg, from, to){
-    if (!seg) return;
-    const a = this.a, src = Vault.ready(seg.f);
-    if (!src){ Vault.url(seg.f).then(() => this.play(seg, from, to)); return; }  // first time: decrypt, then play
-    if (a.dataset.f !== seg.f){ a.src = src; a.dataset.f = seg.f; }
-    a.playbackRate = this.rate; a.preservesPitch = true; a.webkitPreservesPitch = true;
-    const go = () => { a.currentTime = from != null ? from : seg.s; this.stopAt = to != null ? to : seg.e; a.play().catch(() => {}); };
-    if (a.readyState >= 1) go(); else a.addEventListener('loadedmetadata', go, {once: true});
+    if (!seg) return Promise.resolve('error');
+    const tok = ++this.tok, a = this.a;
+    this._end('stopped'); this.stopAt = null; if (!a.paused) a.pause();
+    return new Promise(res => {
+      this._res = res;
+      const mine = () => tok === this.tok;
+      const fail = () => { if (mine()){ AudioMsg.show('err'); this._end('error'); } };
+      const start = src => {
+        if (!mine()) return;
+        AudioMsg.hide();
+        if (a.dataset.f !== seg.f){ a.src = src; a.dataset.f = seg.f; }
+        a.playbackRate = this.rate; a.preservesPitch = true; a.webkitPreservesPitch = true;
+        const go = () => {
+          if (!mine()) return;
+          try { a.currentTime = from != null ? from : seg.s; } catch (e){}
+          this.stopAt = to != null ? to : seg.e;
+          const p = a.play(); if (p && p.catch) p.catch(err => { if (mine()){ if (err && err.name === 'NotAllowedError') AudioMsg.show('tap'); else AudioMsg.show('err'); this._end('error'); } });
+          clearTimeout(this._guard);   // nothing heard after 15 s: say so instead of hanging silently
+          this._guard = setTimeout(() => { if (mine() && a.paused && this._res) fail(); }, 15000);
+        };
+        if (a.readyState >= 1) go();
+        else { a.addEventListener('loadedmetadata', go, {once: true}); a.addEventListener('error', fail, {once: true}); }
+      };
+      const ready = Vault.ready(seg.f);
+      if (ready) start(ready);
+      else { AudioMsg.show('load', tok); Vault.url(seg.f).then(start, () => mine() && Vault.url(seg.f).then(start, fail)); }   // one automatic retry
+    });
   },
   prefetch(segs){ segs.forEach(s => s && Vault.url(s.f).catch(() => {})); },
-  stop(){ this.a.pause(); this.stopAt = null; }
+  stop(){ this.tok++; this.a.pause(); this.stopAt = null; this._end('stopped'); AudioMsg.hide(); }
 };
 Player.a.preload = 'metadata';
+/* a small note at the bottom of the screen while a recording downloads, or when it fails */
+const AudioMsg = {
+  el: null, t: 0,
+  show(kind, tok){
+    clearTimeout(this.t);
+    const say = () => {
+      if (kind === 'load' && tok !== Player.tok) return;
+      if (!this.el){ this.el = document.createElement('div'); this.el.className = 'amsg'; this.el.setAttribute('role', 'status'); document.body.append(this.el); }
+      this.el.textContent = kind === 'load' ? 'Loading the recording …' : kind === 'tap' ? 'Tap ▶ again to start the audio.' : 'The recording didn’t load. Check the internet and tap ▶ again.';
+      this.el.classList.toggle('bad', kind !== 'load'); this.el.hidden = false;
+      if (kind !== 'load') this.t = setTimeout(() => this.hide(), 6000);
+    };
+    if (kind === 'load') this.t = setTimeout(say, 500); else say();   // short downloads show nothing
+  },
+  hide(){ clearTimeout(this.t); if (this.el) this.el.hidden = true; }
+};
 /* iPad Safari only lets audio start inside a tap; play a silent clip on the first tap so later plays work */
 addEventListener('pointerdown', function unlockAudio(){
   const a = Player.a; if (a.dataset.f) return removeEventListener('pointerdown', unlockAudio);
@@ -616,9 +682,11 @@ addEventListener('pointerdown', function unlockAudio(){
   a.play().then(() => a.pause()).catch(() => {}); removeEventListener('pointerdown', unlockAudio);
 }, {passive: true});
 Player.a.addEventListener('timeupdate', () => {
-  if (Player.stopAt != null && Player.a.currentTime >= Player.stopAt){ Player.a.pause(); Player.stopAt = null; }
+  if (Player.stopAt != null && Player.a.currentTime >= Player.stopAt){ Player.a.pause(); Player.stopAt = null; Player._end('ok'); }
   if (Player.onTime) Player.onTime(Player.a.currentTime, !Player.a.paused);
 });
+Player.a.addEventListener('playing', () => { clearTimeout(Player._guard); AudioMsg.hide(); });
+Player.a.addEventListener('ended', () => { Player.stopAt = null; Player._end('ok'); if (Player.onTime) Player.onTime(Player.a.currentTime, false); });
 Player.a.addEventListener('pause', () => { if (Player.onTime) Player.onTime(Player.a.currentTime, false); });
 /* German text-to-speech (the iPad's own voice). tts() says one thing; ttsSeq() says several in a row. */
 const deVoice = () => { try { const vs = speechSynthesis.getVoices().filter(v => /^de(-|_|$)/i.test(v.lang)); return vs.find(v => /anna|helena|petra|markus|yannick/i.test(v.name)) || vs.find(v => /de-DE/i.test(v.lang)) || vs[0] || null; } catch (e){ return null; } };
@@ -1062,10 +1130,22 @@ function exercisePlayer(ex, host, onDone){
   const root = $('.exb', host);
   wireCommon(root); if (r.wire) r.wire(root);
   Player.prefetch(segs.map(s => s.seg));
+  let playRun = 0;
   host.onclick = async e => {
     const b = e.target.closest('[data-act]'); if (!b) return;
     const act = b.dataset.act;
-    if (act === 'play'){ let i = 0; const next = () => { if (i >= segs.length) return; const s = segs[i++]; Player.play(s.seg); Player.a.onended = null; const iv = setInterval(() => { if (Player.a.paused){ clearInterval(iv); setTimeout(next, 600); } }, 300); }; next(); }
+    if (act === 'play'){   // all tracks in a row; the same button stops them
+      if (b.classList.contains('on')){ playRun++; Player.stop(); return; }
+      const run = ++playRun, label = b.dataset.label || (b.dataset.label = b.textContent);
+      b.classList.add('on'); b.dataset.run = run;
+      for (let i = 0; i < segs.length && run === playRun; i++){
+        b.textContent = '■ Stop' + (segs.length > 1 ? ` (${i + 1}/${segs.length})` : '');
+        const how = await Player.play(segs[i].seg);
+        if (how !== 'ok' || run !== playRun) break;
+        await new Promise(r => setTimeout(r, 600));
+      }
+      if (b.dataset.run === String(run)){ b.classList.remove('on'); b.textContent = label; }
+    }
     if (act === 'playone'){ const sg = Player.resolve(ex.book, b.dataset.t, ex.substitute); if (sg) Player.play(sg); }
     if (act === 'rate'){ Player.rate = Player.rate === 1 ? 0.75 : 1; b.textContent = Player.rate === 1 ? '1×' : '0.75×'; Player.a.playbackRate = Player.rate; }
     if (act === 'page') App.showPage(ex.book, ex.page);
@@ -1438,7 +1518,11 @@ function vKapitel(m, k, tab = 'uebungen'){
     const X = DATA.vocab.filter(v => v.kapitel === k && v.extra), xtopics = [...new Set(X.map(v => v.topic))];
     const known = V.filter(v => isKnown(v.id)).length;
     const row = v => `<li><span>${vocabWord(v)}${v.plural ? `<small>, ${esc(v.plural)}</small>` : ''}${v.er_form ? `<small>, ${esc(v.er_form)}</small>` : ''}</span><span class="en">${esc(v.en || '')}</span></li>`;
-    const grouped = L => W_GROUPS.map((g, gi) => { const G = L.filter(v => wGroup(v) === gi); return G.length ? `<p class="vg">${gi < 4 ? `<span class="art art-${gi === 3 ? 'die' : g}">${g}</span>` : g}</p><ul class="vl">${G.map(row).join('')}</ul>` : ''; }).join('');
+    const row3 = v => `<li><span class="w3">${stressed(v.lemma, v.stress)}${v.plural ? `<small>, ${esc(v.plural)}</small>` : ''}</span><span class="en">${esc(v.en || '')}</span></li>`;
+    /* nouns in three fixed columns, der | die | das, so each word keeps its place (Yousef: remember the word by where it stands) */
+    const grouped = L => { const N = [0, 1, 2].map(gi => L.filter(v => wGroup(v) === gi));
+      return (N.some(g => g.length) ? `<div class="wcols">${['der', 'die', 'das'].map((a, gi) => `<div class="wcol wcol-${a}"><p class="vg"><span class="art art-${a}">${a}</span></p><ul class="vl vl3">${N[gi].map(row3).join('')}</ul></div>`).join('')}</div>` : '')
+        + W_GROUPS.slice(3).map((g, j) => { const G = L.filter(v => wGroup(v) === j + 3); return G.length ? `<p class="vg">${j === 0 ? `<span class="art art-die">${g}</span>` : g}</p><ul class="vl">${G.map(row).join('')}</ul>` : ''; }).join(''); };
     const MODES = [['karten', 'Flashcards'], ['nomen', 'Nouns: article · plural · feminine'], ['artikel', 'der/die/das'], ['plural', 'Plurals'], ['schreiben', 'Write the word'], ['hoeren', 'Listen & type']];
     T.innerHTML = `<p><b>${V.length}</b> words, ${known} learned, ${V.filter(v => isDue(v.id)).length} due</p>
       <section class="wsel" aria-label="Choose what to practise">
@@ -1558,6 +1642,7 @@ function wpWords(k, fit = () => true, over = {}){
 function vWords(m, k, mode = 'karten'){
   k = +k;
   if (mode === 'nomen') return vNouns(m, k);
+  if (mode === 'artikel') return vArticles(m, k);
   const mode0 = mode, plan = App.block === 'words';     // the daily plan's word block keeps its own mix: due cards + 10 new
   const fits = W_FITS[mode] || W_FITS.schreiben;
   let q;
@@ -1621,8 +1706,39 @@ function plOptions(v){
   const cand = [w, w + 'e', w + 'en', w + 'n', w + 'er', w + 's', uml(w) + 'e', uml(w) + 'er', base + 'en'].filter((x, i, a) => x !== right && a.indexOf(x) === i);
   return shuffle([right, ...shuffle(cand).slice(0, 3)]);
 }
+/* der/die/das on a board: three fixed columns, the word goes into the column you tap and stays there for the round.
+   The words come in a new random order every round (the columns never move). */
+function vArticles(m, k){
+  const q = shuffle(wpWords(k, W_FITS.artikel)), A3 = ['der', 'die', 'das'];
+  const back = `<p class="back"><a href="#k/${k}/woerter">← Words</a><span class="pos"></span></p>`;
+  if (!q.length){ m.innerHTML = back + `<section class="card fin"><h2>Nothing to practise</h2><p>All nouns in the topics you chose are learned and not due yet.</p><a class="btn pri" href="#k/${k}/woerter">Choose All words or other topics</a></section>`; return; }
+  let i = 0, right = 0, busy = false, last = null;
+  const placed = {der: [], die: [], das: []};
+  const draw = () => {
+    const v = q[i], fin = i >= q.length;
+    m.innerHTML = back + `<section class="card artb">
+      <div class="aq">${fin ? `<h2>Fertig! <small>Done!</small></h2><p>${right} / ${q.length} correct.</p><p><button class="btn pri" data-act="more">Another round</button> <a class="btn" href="#k/${k}/woerter">All words</a> <a class="btn" href="#today">Today's plan</a></p>`
+        : `<p class="big">${stressed(v.lemma, v.stress)} <button class="ib say" data-say="${esc(v.lemma.replace('|', ''))}" aria-label="Listen">🔊</button></p><p class="sub en">${esc(v.en || '')}</p><p class="hint">Tap its column.</p>`}</div>
+      <div class="acols">${A3.map(a => `<div class="acol acol-${a}" data-a="${a}"><button type="button" class="ah art-${a}" data-a="${a}"${fin ? ' disabled' : ''}>${a}</button><ul>${placed[a].map(p => `<li class="${p.ok ? '' : 'miss'}${p === last ? ' new' : ''}">${esc(p.v.lemma.replace('|', ''))}</li>`).join('')}</ul></div>`).join('')}</div></section>`;
+    $('.pos', m).textContent = fin ? '' : `${i + 1} / ${q.length}`;
+    if (fin){ Prog.xp(3); Prog.save(); }
+  };
+  m.onclick = e => {
+    if (e.target.closest('[data-act="more"]')) return vArticles(m, k);
+    const s = e.target.closest('.say'); if (s){ tts(s.dataset.say); return; }
+    const c = e.target.closest('[data-a]'); if (!c || busy || i >= q.length) return;
+    const v = q[i], a = c.dataset.a, ok = a === v.article; busy = true;
+    const head = $(`.ah[data-a="${a}"]`, m); head.classList.add(ok ? 'ok' : 'no');
+    if (ok){ right++; const r = head.getBoundingClientRect(); spark(r.left + r.width / 2, r.top + r.height / 2, getComputedStyle(head).backgroundColor); rate(v.id, 2); }
+    else { $(`.ah[data-a="${v.article}"]`, m).classList.add('right'); Prog.mistake({ex: 'vocab:' + v.id, given: a + ' ' + v.lemma, want: v.article + ' ' + v.lemma, tag: 'article'}); rate(v.id, 0); }
+    if (autoSpeak()) tts(v.article + ' ' + v.lemma.replace('|', ''));
+    last = {v, ok}; placed[v.article].push(last);
+    setTimeout(() => { busy = false; i++; draw(); }, ok ? 500 : 1400);
+  };
+  draw();
+}
 function vNouns(m, k){
-  const q = wpWords(k, W_FITS.nomen);
+  const q = shuffle(wpWords(k, W_FITS.nomen));   // a new order every round
   if (!q.length){ m.innerHTML = `<p class="back"><a href="#k/${k}/woerter">← Words</a><span></span></p><section class="card fin"><h2>Nothing to practise</h2><p>All nouns in the topics you chose are learned and not due yet.</p><a class="btn pri" href="#k/${k}/woerter">Choose All words or other topics</a></section>`; return; }
   let i = 0, step = 0, right = 0, total = 0, okAll = true;
   const steps = v => ['art', ...(pluralOf(v) && v.number !== 'Sg' ? ['pl'] : []), ...(v.fem ? ['fem'] : v.masc ? ['masc'] : []), 'sum'];
@@ -1705,7 +1821,7 @@ function vListen(m, book, id){
   m.onclick = async e => {
     const p = e.target.closest('.tl'); if (p && mode === 'read'){ playLine(p.dataset.k); return; }
     const b = e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act;
-    if (a === 'all' && seg) Player.play(seg);
+    if (a === 'all' && seg){ if (b.classList.contains('on')){ Player.stop(); return; } b.classList.add('on'); b.textContent = '■ Stop'; Player.play(seg).then(() => { b.classList.remove('on'); b.textContent = '▶ Play all'; }); }
     if (a === 'rate'){ Player.rate = Player.rate === 1 ? 0.75 : 1; b.textContent = Player.rate === 1 ? '1×' : '0.75×'; Player.a.playbackRate = Player.rate; }
     if (a === 'hide'){ hide = !hide; $('#tr').classList.toggle('hid', hide); b.textContent = hide ? 'Text zeigen' : 'Text verstecken'; }
     if (a === 'dict' || a === 'shadow'){ mode = a === 'dict' ? 'dict' : 'shadow'; di = 0; $('#tr').classList.add('hid'); hide = true; drill(); }
