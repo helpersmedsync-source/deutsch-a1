@@ -399,7 +399,7 @@ ts-fsrs/dist/index.mjs:
 'use strict';
 let DATA = null;
 const FB = {"apiKey":"AIzaSyDV_DBWgICkiSgg_vLsa_QqpRRkSRx_GRo","authDomain":"deutsch-fb68a.firebaseapp.com","projectId":"deutsch-fb68a","storageBucket":"deutsch-fb68a.firebasestorage.app","messagingSenderId":"860383033303","appId":"1:860383033303:web:47ca4e8be8bd1b551b7d92"}
-, ENC = {"salt": "lPPmeko4l2yZGc9Vwjwdpg==", "iter": 310000, "v": "b0e5f842a8"};   // ENC set = content and media are encrypted (published build)
+, ENC = {"salt": "lPPmeko4l2yZGc9Vwjwdpg==", "iter": 310000, "v": "c0a0b45041"};   // ENC set = content and media are encrypted (published build)
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const DAYMS = 86400000;
@@ -1495,7 +1495,7 @@ function vKapitel(m, k, tab = 'uebungen'){
   }
   if (tab === 'hoeren'){
     const tr = DATA.tracks.filter(t => t.kapitel === k);
-    T.innerHTML = booksOf(k).map(b => `<h3>${isKB(b) ? 'Kursbuch <small>coursebook</small>' : 'Übungsbuch <small>workbook</small>'}</h3><ul class="exl">${tr.filter(t => t.book === b).map(t => { const has = DATA.audio[trackKey(t)]; const first = (t.lines.find(l => l.text) || {}).text || '';
+    T.innerHTML = booksOf(k).map(b => `<h3>${isKB(b) ? 'Kursbuch <small>coursebook</small>' : 'Übungsbuch <small>workbook</small>'}</h3><ul class="exl">${tr.filter(t => t.book === b).map(t => { const has = DATA.audio[trackKey(t)]; const first = (t.lines.find(l => l.text && !/^(eins|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|\d+)\.?$/i.test(l.text.trim())) || t.lines.find(l => l.text) || {}).text || '';   // skip a bare announcer number (eins, 2.)
       return `<li class="${Prog.data.tl[trackKey(t)] ? 'done' : ''}${has ? '' : ' na'}"><a href="#l/${t.book}/${t.id}"><span class="au">${t.id}</span><span class="ins">${esc(first)}</span><span class="ty">${has ? '' : 'no audio'}</span></a></li>`; }).join('')}</ul>`).join('');
   }
   if (tab === 'grammatik'){
