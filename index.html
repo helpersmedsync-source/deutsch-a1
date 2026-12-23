@@ -361,7 +361,10 @@ a.goal{cursor:pointer}a.goal:focus-visible{outline:3px solid var(--gold)}
 /* word list: der | die | das in three fixed columns */
 .wcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem;align-items:start;margin:.4rem 0 .6rem}
 .wcol{border-top:4px solid var(--der);padding-top:.1rem}.wcol-die{border-color:var(--die)}.wcol-das{border-color:var(--das)}
-.vl3 li{display:block;padding:.4rem 0}.vl3 .w3{display:block;font-weight:600}.vl3 .en{display:block;font-size:.85rem;text-align:left}
+.vl3 li{display:flex;align-items:flex-start;gap:.15rem;padding:.4rem 0}.vl3 li>div{flex:1 1 0;min-width:0}.vl3 .w3{display:block;font-weight:600;overflow-wrap:break-word}.vl3 .w3 small{white-space:nowrap}.vl3 .en{display:block;font-size:.85rem;text-align:left}
+.vl li{align-items:center}.vl .en{flex:1 1 auto}
+.ib.sm{min-width:34px;min-height:34px;font-size:1rem;padding:0;flex:none;line-height:1}
+.vl3 .w3 .art,.acol li .art{font-size:.78em;padding:.05em .35em}
 @media (max-width:560px){ .wcols{gap:.45rem} .vl3 li{font-size:.9rem} .vl3 .en{font-size:.78rem} }
 /* der/die/das board */
 .artb .aq{text-align:center;min-height:7.5rem}
@@ -371,7 +374,7 @@ a.goal{cursor:pointer}a.goal:focus-visible{outline:3px solid var(--gold)}
 .acol .ah{display:block;width:100%;min-height:52px;border:0;border-radius:8px;color:#fff;font:700 1.35rem var(--f-display);cursor:pointer}
 .acol .ah.ok{outline:4px solid var(--ok);outline-offset:2px}.acol .ah.no{opacity:.45}.acol .ah.right{outline:4px solid var(--ok);outline-offset:2px;animation:pulse .6s 2}
 .acol ul{list-style:none;margin:.4rem 0 0;padding:0;display:flex;flex-direction:column;gap:.25rem}
-.acol li{padding:.25rem .4rem;border-radius:6px;background:var(--card);font-weight:600;font-size:.95rem;overflow-wrap:anywhere}
+.acol li{padding:.25rem .4rem;border-radius:6px;background:var(--card);font-weight:600;font-size:.95rem;text-align:left;overflow-wrap:break-word;hyphens:auto;cursor:pointer}.acol li .spk{font-size:.75em;opacity:.55;white-space:nowrap}
 .acol-der li{border-left:4px solid var(--der)}.acol-die li{border-left:4px solid var(--die)}.acol-das li{border-left:4px solid var(--das)}
 .acol li.miss{background:color-mix(in srgb,var(--no) 10%,var(--card))}
 .acol li.new{animation:pop .35s ease-out}
@@ -1319,6 +1322,8 @@ const trackKey = t => t.book + ':' + t.id;
 const stressed = (w, st) => { if (!st || !st.length) return esc(w); const m = new Map(st); let out = '', n = 0;
   for (const ch of w){ if (ch === '|'){ out += '<span class="sep">|</span>'; continue; } const k = m.get(n++); out += k ? `<span class="st-${k[0]}">${esc(ch)}</span>` : esc(ch); } return out; };
 const vocabWord = v => (v.article ? `<span class="art art-${v.article.replace('/', '')}">${v.article}</span> ` : '') + stressed(v.lemma, v.stress);
+const sayText = v => ((v.article ? v.article + ' ' : '') + v.lemma.replace(/\|/g, '')).replace(/\s*…\s*/g, ' ').trim();
+const saySm = v => `<button type="button" class="ib say sm" data-say="${esc(sayText(v))}" aria-label="Listen: ${esc(sayText(v))}">🔊</button>`;
 const exOrder = k => { const out = [];   // KB and AB mixed 2:3; the Plattform (review + exam training) comes after the chapter
   for (const pl of [false, true]){ const kb = exOf(k).filter(e => isKB(e.book) && !!e.plattform === pl), ab = exOf(k).filter(e => isAB(e.book) && !!e.plattform === pl && !e.selfcheck); let i = 0, j = 0; while (i < kb.length || j < ab.length){ out.push(...kb.slice(i, i + 2)); i += 2; out.push(...ab.slice(j, j + 3)); j += 3; }
     if (!pl) out.push(...exOf(k).filter(e => e.selfcheck)); }   // "Das kann ich" closes the chapter, before the Plattform
@@ -1502,7 +1507,7 @@ function vKapitel(m, k, tab = 'uebungen'){
   const tabs = [['uebungen', 'Exercises'], ['woerter', 'Words'], ['hoeren', 'Listening'], ['grammatik', 'Grammar'], ['film', 'Film']];
   m.innerHTML = `<section class="khead"><span class="kn">${kNo(k)}${k > 12 ? '<small>A2</small>' : ''}</span><div><h1>${esc(K.title || '')}</h1>${k === Prog.data.kap ? '<p class="hint">Your daily plan uses this chapter.</p>' : `<p><button class="btn" data-setkap="${k}">Study this chapter</button> <span class="hint">Moves your daily plan to ${kname(k)}.</span></p>`}${K.objectives ? `<ul class="obj">${K.objectives.map((o, i) => `<li>${esc(o)}<small>${esc((K.objectives_en || [])[i] || '')}</small></li>`).join('')}</ul>` : ''}</div></section>
     <nav class="tabs">${tabs.map(([t, n]) => `<a href="#k/${k}/${t}" class="${tab === t ? 'on' : ''}">${n}</a>`).join('')}</nav><section id="tab"></section>`;
-  m.onclick = e => { const b = e.target.closest('[data-setkap]'); if (b){ Prog.data.kap = +b.dataset.setkap; Prog.save(); App.render(); } const g = e.target.closest('[data-blockdone]'); if (g){ blockDone(g.dataset.blockdone); App.block = null; } const f = e.target.closest('[data-film]'); if (f){ e.preventDefault(); App.showFilm(f.dataset.film); } };
+  m.onclick = e => { const sy = e.target.closest('.say'); if (sy){ tts(sy.dataset.say); return; } const b = e.target.closest('[data-setkap]'); if (b){ Prog.data.kap = +b.dataset.setkap; Prog.save(); App.render(); } const g = e.target.closest('[data-blockdone]'); if (g){ blockDone(g.dataset.blockdone); App.block = null; } const f = e.target.closest('[data-film]'); if (f){ e.preventDefault(); App.showFilm(f.dataset.film); } };
   const T = $('#tab');
   if (tab === 'uebungen'){
     const list = (book, pl, sc) => exOf(k).filter(e => e.book === book && !!e.plattform === !!pl && !!e.selfcheck === !!sc).map(e => { const r = Prog.data.ex[e.id]; const sc = r && r.best ? `${r.best[0]}/${r.best[1]}` : '';
@@ -1517,8 +1522,9 @@ function vKapitel(m, k, tab = 'uebungen'){
     const V = DATA.vocab.filter(v => v.kapitel === k && !v.extra), topics = [...new Set(V.map(v => v.topic))];
     const X = DATA.vocab.filter(v => v.kapitel === k && v.extra), xtopics = [...new Set(X.map(v => v.topic))];
     const known = V.filter(v => isKnown(v.id)).length;
-    const row = v => `<li><span>${vocabWord(v)}${v.plural ? `<small>, ${esc(v.plural)}</small>` : ''}${v.er_form ? `<small>, ${esc(v.er_form)}</small>` : ''}</span><span class="en">${esc(v.en || '')}</span></li>`;
-    const row3 = v => `<li><span class="w3">${stressed(v.lemma, v.stress)}${v.plural ? `<small>, ${esc(v.plural)}</small>` : ''}</span><span class="en">${esc(v.en || '')}</span></li>`;
+    const row = v => `<li><span>${vocabWord(v)}${v.plural ? `<small>, ${esc(v.plural)}</small>` : ''}${v.er_form ? `<small>, ${esc(v.er_form)}</small>` : ''}</span><span class="en">${esc(v.en || '')}</span>${saySm(v)}</li>`;
+    /* every noun with its article in front (Yousef: never a noun without its article) and a 🔊 that says it */
+    const row3 = v => `<li><div><span class="w3">${vocabWord(v)}${v.plural ? `<small>, ${esc(v.plural)}</small>` : ''}</span><span class="en">${esc(v.en || '')}</span></div>${saySm(v)}</li>`;
     /* nouns in three fixed columns, der | die | das, so each word keeps its place (Yousef: remember the word by where it stands) */
     const grouped = L => { const N = [0, 1, 2].map(gi => L.filter(v => wGroup(v) === gi));
       return (N.some(g => g.length) ? `<div class="wcols">${['der', 'die', 'das'].map((a, gi) => `<div class="wcol wcol-${a}"><p class="vg"><span class="art art-${a}">${a}</span></p><ul class="vl vl3">${N[gi].map(row3).join('')}</ul></div>`).join('')}</div>` : '')
@@ -1719,7 +1725,7 @@ function vArticles(m, k){
     m.innerHTML = back + `<section class="card artb">
       <div class="aq">${fin ? `<h2>Fertig! <small>Done!</small></h2><p>${right} / ${q.length} correct.</p><p><button class="btn pri" data-act="more">Another round</button> <a class="btn" href="#k/${k}/woerter">All words</a> <a class="btn" href="#today">Today's plan</a></p>`
         : `<p class="big">${stressed(v.lemma, v.stress)} <button class="ib say" data-say="${esc(v.lemma.replace('|', ''))}" aria-label="Listen">🔊</button></p><p class="sub en">${esc(v.en || '')}</p><p class="hint">Tap its column.</p>`}</div>
-      <div class="acols">${A3.map(a => `<div class="acol acol-${a}" data-a="${a}"><button type="button" class="ah art-${a}" data-a="${a}"${fin ? ' disabled' : ''}>${a}</button><ul>${placed[a].map(p => `<li class="${p.ok ? '' : 'miss'}${p === last ? ' new' : ''}">${esc(p.v.lemma.replace('|', ''))}</li>`).join('')}</ul></div>`).join('')}</div></section>`;
+      <div class="acols">${A3.map(a => `<div class="acol acol-${a}" data-a="${a}"><button type="button" class="ah art-${a}" data-a="${a}"${fin ? ' disabled' : ''}>${a}</button><ul>${placed[a].map(p => `<li class="say${p.ok ? '' : ' miss'}${p === last ? ' new' : ''}" data-say="${esc(sayText(p.v))}" title="Tap to hear it"><span class="art art-${a}">${a}</span> ${esc(p.v.lemma.replace('|', ''))} <span class="spk" aria-hidden="true">🔊</span></li>`).join('')}</ul></div>`).join('')}</div></section>`;
     $('.pos', m).textContent = fin ? '' : `${i + 1} / ${q.length}`;
     if (fin){ Prog.xp(3); Prog.save(); }
   };
