@@ -178,6 +178,7 @@ input.ok,select.ok{border-color:var(--ok);background:#e6f4ec}input.no,select.no{
 .sol{font-size:.85rem;color:var(--ok);font-weight:700;margin-left:.3rem}
 .ich{display:inline-flex;flex-wrap:wrap;gap:.3rem}
 .ich .opt{padding:.35rem .8rem;min-height:40px;white-space:nowrap}
+.ich{max-width:100%}.ich .opt{max-width:100%}.ich .opt:where(.long){white-space:normal;text-align:left}
 .opt.ok{background:var(--ok);border-color:var(--ok);color:#fff}.opt.no{background:var(--no);border-color:var(--no);color:#fff}.opt.right{border-color:var(--ok);border-width:3px}
 .bank{display:flex;flex-wrap:wrap;gap:.35rem;margin:.4rem 0 .6rem}
 .chip{font:400 .98rem var(--f-text);border:1.5px dashed var(--ink2);background:var(--paper);border-radius:8px;padding:.35rem .7rem;min-height:40px;cursor:pointer;color:var(--ink)}
@@ -427,7 +428,7 @@ ts-fsrs/dist/index.mjs:
 'use strict';
 let DATA = null;
 const FB = {"apiKey":"AIzaSyDV_DBWgICkiSgg_vLsa_QqpRRkSRx_GRo","authDomain":"deutsch-fb68a.firebaseapp.com","projectId":"deutsch-fb68a","storageBucket":"deutsch-fb68a.firebasestorage.app","messagingSenderId":"860383033303","appId":"1:860383033303:web:47ca4e8be8bd1b551b7d92"}
-, ENC = {"salt": "lPPmeko4l2yZGc9Vwjwdpg==", "iter": 310000, "v": "e2f8d09ba2"};   // ENC set = content and media are encrypted (published build)
+, ENC = {"salt": "lPPmeko4l2yZGc9Vwjwdpg==", "iter": 310000, "v": "0c7d20fad3"};   // ENC set = content and media are encrypted (published build)
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const DAYMS = 86400000;
@@ -1002,10 +1003,16 @@ R.picture_match = ex => {
     ex.items.map((it, i) => `<div class="it pm"><span class="n">${label(it)}</span><select class="pick" data-want="${esc(it.answer)}" aria-label="${label(it)}">${opts.map(o => `<option value="${esc(o)}">${o ? esc(o) : '—'}</option>`).join('')}</select></div>`).join(''),
     check(root){ const o = {score: 0, total: 0, wrong: []}; $$('select.pick', root).forEach(s => { o.total++; const ok = s.value === s.dataset.want; s.classList.add(ok ? 'ok' : 'no'); if (ok) o.score++; else o.wrong.push({given: s.value, want: s.dataset.want, tag: 'other', el: s}); }); return o; }};
 };
-R.choice = ex => ({
-  html: readingHTML(ex.reading) + (ex.tip ? `<p class="tip">${esc(ex.tip)}</p>` : '') + exampleHTML(ex.example) + ex.items.map(it => `<div class="it"><span class="n">${esc(it.n)}</span>${it.sign || it.ads ? '<div>' : ''}${it.sign ? `<div class="sign">${esc(it.sign).replace(/\n/g, '<br>')}</div>` : ''}<div class="ln">${it.track ? `<button type="button" class="ib" data-act="playone" data-t="${esc(it.track)}" aria-label="Play">▶</button>` : ''}${it.listen != null ? `<button type="button" class="ib dlg" data-dlg="${it.listen}"${ex.listen_max ? ` data-max="${ex.listen_max}"` : ''} aria-label="Listen to text ${esc(it.n)}">🔊</button>` : ''}${sayBtn(it.say)}${it.prompt ? `<span class="w">${esc(it.prompt).replace(/\n/g, '<br>')}</span>` : ''}<span class="ich">${it.options.map(op => `<button type="button" class="opt" data-ok="${op === it.answer || (it.also || []).includes(op) ? 1 : 0}">${esc(op)}</button>`).join('')}</span></div>${it.ads ? `<div class="ads">${it.ads.map((a, k) => { const [h, ...r] = a.split('\n'); return `<div class="ad"><b>${'ab'[k]}</b><strong>${esc(h)}</strong>${r.map(x => '<br>' + esc(x)).join('')}</div>`; }).join('')}</div>` : ''}${it.sign || it.ads ? '</div>' : ''}</div>`).join(''),
+/* answer options of an item come in a fixed mixed order (seeded by the exercise and item), so the right answer is not usually the first one.
+   Not mixed: lists shared by all items (names, feelings, Richtig/Falsch), two options, labelled options (a) … / A …) and the practice exams. */
+const seedMix = (a, key) => { let h = 2166136261; for (const c of key) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; a = a.slice();
+  for (let i = a.length - 1; i > 0; i--){ h = Math.imul(h ^ (h >>> 13), 2246822507) >>> 0; const j = h % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const mixOptions = ex => { const its = ex.items.filter(it => it.options); const same = its.length > 1 && its.every(it => JSON.stringify(it.options) === JSON.stringify(its[0].options));
+  return it => same || ex.book === 'EX' || it.options.length < 3 || it.options.some(o => /^[a-dA-D][ )\.]/.test(o)) ? it.options : seedMix(it.options, ex.id + '|' + it.n + '|' + (it.prompt || '')); };
+R.choice = ex => { const mix = mixOptions(ex); return {
+  html: readingHTML(ex.reading) + (ex.tip ? `<p class="tip">${esc(ex.tip)}</p>` : '') + exampleHTML(ex.example) + ex.items.map(it => `<div class="it"><span class="n">${esc(it.n)}</span>${it.sign || it.ads ? '<div>' : ''}${it.sign ? `<div class="sign">${esc(it.sign).replace(/\n/g, '<br>')}</div>` : ''}<div class="ln">${it.track ? `<button type="button" class="ib" data-act="playone" data-t="${esc(it.track)}" aria-label="Play">▶</button>` : ''}${it.listen != null ? `<button type="button" class="ib dlg" data-dlg="${it.listen}"${ex.listen_max ? ` data-max="${ex.listen_max}"` : ''} aria-label="Listen to text ${esc(it.n)}">🔊</button>` : ''}${sayBtn(it.say)}${it.prompt ? `<span class="w">${esc(it.prompt).replace(/\n/g, '<br>')}</span>` : ''}<span class="ich">${mix(it).map(op => `<button type="button" class="opt${op.length > 40 ? ' long' : ''}" data-ok="${op === it.answer || (it.also || []).includes(op) ? 1 : 0}">${esc(op)}</button>`).join('')}</span></div>${it.ads ? `<div class="ads">${it.ads.map((a, k) => { const [h, ...r] = a.split('\n'); return `<div class="ad"><b>${'ab'[k]}</b><strong>${esc(h)}</strong>${r.map(x => '<br>' + esc(x)).join('')}</div>`; }).join('')}</div>` : ''}${it.sign || it.ads ? '</div>' : ''}</div>`).join(''),
   check(root){ const o = {score: 0, total: 0, wrong: []}; markChoices(root, o); return o; }
-});
+}; };
 R.multi_choice = ex => ({
   html: readingHTML(ex.reading) + (ex.tip ? `<p class="tip">${esc(ex.tip)}</p>` : '') + `<p class="hint">Tap every correct answer.</p><div class="bank">${mixed(ex.options, ex.id).map(op => `<button type="button" class="chip tog" data-ok="${ex.answers.includes(op) ? 1 : 0}">${esc(op)}</button>`).join('')}</div>`,
   wire(root){ root.addEventListener('click', e => { const c = e.target.closest('.tog'); if (c && !c.closest('.done')) c.classList.toggle('sel'); }); },
